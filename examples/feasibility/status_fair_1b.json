@@ -1,0 +1,1 @@
+{"config": "block=32_bits=4_seed3", "phase": "train", "step": 1250, "total_steps": 1250, "loss": 2.105723449010402, "ms_per_step": 7.530450820922852, "elapsed_s": 3444.338257789612, "timestamp": "07:09:42"}

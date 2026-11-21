@@ -1,0 +1,1 @@
+{"config": "ternary_only_seed1", "phase": "train", "step": 227, "total_steps": 1250, "loss": 2.732635273647624, "ms_per_step": 180.26041984558105, "elapsed_s": 1533.8609383106232, "timestamp": "18:39:46"}
