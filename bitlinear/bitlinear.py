@@ -3,6 +3,7 @@ from math import ceil
 import re
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 
 from .kernels import TorchLinear
 from .norms import LayerNorm
@@ -55,6 +56,54 @@ def round_clamp_blockwise(input, range, block_size=32, lambda_=1):
 
     return input_dequant, 1.0
 
+
+def quantize_weights_blockwise(weight, weight_range, measure, eps, block_size, lambda_=1):
+    """
+    Block-wise ternary weight quantization: per-block scale instead of one
+    global AbsMean scale for the whole matrix. Blocks split the last
+    (contraction / in_features) dimension, matching the MX convention.
+
+    With a single global scale, low-magnitude regions of the matrix can fall
+    entirely below the {-1,0,+1} decision threshold and quantize to all-zeros
+    ("dead blocks"); a per-block scale revives them, analogous to how MX
+    blocks protect activations from outlier channels.
+
+    measure: a Measure instance (e.g. AbsMean()) applied per block.
+    Returns: (w_dequant, 1.0) — same shape as `weight`, scale folded in.
+    """
+    *leading, features = weight.shape
+    num_blocks = (features + block_size - 1) // block_size
+    pad_size = num_blocks * block_size - features
+
+    if pad_size > 0:
+        w = F.pad(weight, (0, pad_size))
+    else:
+        w = weight
+    w = w.reshape(*leading, num_blocks, block_size)
+
+    # Per-block measure (e.g. AbsMean). For a partial tail block, exclude the
+    # zero padding from the statistic so the block's scale is not biased.
+    m = measure(w.detach(), keepdim=True)  # (..., num_blocks, 1)
+    if pad_size > 0:
+        valid = block_size - pad_size
+        tail = w[..., -1, :valid].detach().abs()
+        tail = (tail.mean(dim=-1, keepdim=True) if isinstance(measure, AbsMean)
+                else tail.max(dim=-1, keepdim=True).values)
+        m = torch.cat([m[..., :-1, :], tail.unsqueeze(-2)], dim=-2)
+
+    quant_max = max(abs(weight_range[0]), abs(weight_range[1]))
+    w_scale = quant_max / m.clamp(min=eps)  # (..., num_blocks, 1)
+
+    w_scaled = w * w_scale
+    w_quant = round_clamp(w_scaled, weight_range, lambda_)
+
+    w_dequant = w_quant / w_scale
+    w_dequant = w_dequant.reshape(*leading, num_blocks * block_size)
+    if pad_size > 0:
+        w_dequant = w_dequant[..., :features]
+
+    return w_dequant, 1.0
+
 def scale(input, range, measure, keepdim, eps):
     return max(abs(k) for k in range) / measure(input.detach(), keepdim=keepdim).clamp_(min=eps)
 
@@ -88,6 +137,7 @@ class BitLinear(nn.Linear):
             lambda_=1.0,
             mx=False, # use mixed precision (fp8) for activation quantization in online manner 
             mx_block_size=32,
+            weight_block_size=None, # block-wise ternary weight quantization (None = per-tensor scale)
         ):
         super(BitLinear, self).__init__(
             in_features=in_features,
@@ -107,6 +157,7 @@ class BitLinear(nn.Linear):
         self.lambda_ = lambda_
         self.mx = mx
         self.mx_block_size = mx_block_size
+        self.weight_block_size = weight_block_size
         self.mx_activation_range = mx_activation_range if isinstance(mx_activation_range, Sequence) else range_from_bits(mx_activation_range)
 
     def __repr__(self):
@@ -128,6 +179,11 @@ class BitLinear(nn.Linear):
             x_quant = self.strategy(x_norm * x_scale, self.activation_range, self.lambda_)
         if self.weight_measure is None:
             w_scale, w_quant = 1, self.weight
+        elif self.weight_block_size:
+            w_quant, w_scale = quantize_weights_blockwise(
+                self.weight, self.weight_range, self.weight_measure,
+                self.eps, self.weight_block_size, self.lambda_
+            )
         else:
             w_scale = scale(self.weight, self.weight_range, self.weight_measure, False, self.eps)
             w_quant = self.strategy(self.weight * w_scale, self.weight_range, self.lambda_)
