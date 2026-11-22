@@ -196,11 +196,12 @@ def _analyze_partitioned(Wp3, valid, nb, W_orig, w_norm, scheme, out_f, in_f):
 
 def iter_weight_tensors(model_dir):
     """Yield (name, ndarray float32) for every 2D weight in the safetensors shards."""
+    import torch  # numpy cannot read bfloat16; torch can
     files = sorted(Path(model_dir).glob("*.safetensors"))
     if not files:
         raise SystemExit(f"no safetensors found under {model_dir}")
     for f in files:
-        with safe_open(f, framework="numpy") as sf:
+        with safe_open(f, framework="pt") as sf:
             for name in sf.keys():
                 sl = sf.get_slice(name)
                 if len(sl.get_shape()) != 2:
@@ -211,7 +212,7 @@ def iter_weight_tensors(model_dir):
                     continue
                 if "embed" in name.lower():
                     continue
-                yield name, sl[...].astype(np.float32)
+                yield name, sl[...].to(torch.float32).numpy()
 
 
 def main():
