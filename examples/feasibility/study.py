@@ -38,6 +38,7 @@ import json
 import math
 import os
 import random
+import re
 import shutil
 import sys
 import time
@@ -519,16 +520,32 @@ def parse_config_token(token):
 
     Supported: 'bf16', 'ternary_only', 'block:bits' (e.g. '32:8', 'full:8'),
     mixed bits '32:8-4', mixed blocks '16-64:8', '16-full:4'.
+    Optional weight-block suffix 'wN' (e.g. 'ternary_only_w32', '32:8w32'):
+    enables block-wise ternary weight quantization with blocks of N along the
+    input dimension.
     """
-    if token == "bf16":
+    weight_block = None
+    base = token
+    m = re.search(r"w(\d+)$", token)
+    if m:
+        prefix = token[:m.start()].rstrip("_")
+        if ":" in prefix or prefix == "ternary_only":
+            weight_block = int(m.group(1))
+            base = prefix
+    if base == "bf16":
+        if weight_block:
+            raise ValueError("bf16 has no weight quantization; wN suffix not applicable")
         return {"name": "bf16", "no_quant": True, "no_act_quant": False,
-                "block_size": None, "bits": None, "mix_blocks": None, "mix_bits": None}
-    if token == "ternary_only":
-        return {"name": "ternary_only", "no_quant": False, "no_act_quant": True,
-                "block_size": None, "bits": None, "mix_blocks": None, "mix_bits": None}
-    if ":" not in token:
+                "block_size": None, "bits": None, "mix_blocks": None, "mix_bits": None,
+                "weight_block": None}
+    if base == "ternary_only":
+        return {"name": "ternary_only" + (f"_w{weight_block}" if weight_block else ""),
+                "no_quant": False, "no_act_quant": True,
+                "block_size": None, "bits": None, "mix_blocks": None, "mix_bits": None,
+                "weight_block": weight_block}
+    if ":" not in base:
         raise ValueError(f"unknown config token {token!r}")
-    block_part, bits_part = token.split(":", 1)
+    block_part, bits_part = base.split(":", 1)
 
     mix_bits = None
     if "-" in bits_part:
@@ -548,9 +565,11 @@ def parse_config_token(token):
     else:
         block = block_part if block_part == "full" else int(block_part)
 
-    return {"name": f"block={block_part}_bits={bits_part}", "no_quant": False,
+    suffix = f"_w{weight_block}" if weight_block else ""
+    return {"name": f"block={block_part}_bits={bits_part}{suffix}", "no_quant": False,
             "no_act_quant": False, "block_size": block, "bits": bits,
-            "mix_blocks": mix_blocks, "mix_bits": mix_bits}
+            "mix_blocks": mix_blocks, "mix_bits": mix_bits,
+            "weight_block": weight_block}
 
 
 def save_resume_state(resume_dir, model, optimizer, scheduler, step, total_steps, extra=None):
@@ -628,6 +647,7 @@ def layer_quant_map(model):
                 "block": None if mod.mx_block_size is None else int(mod.mx_block_size),
                 "bits": bits if mod.mx_activation_range is not None else None,
                 "activation_measure": type(mod.activation_measure).__name__ if mod.activation_measure is not None else None,
+                "weight_block": None if mod.weight_block_size is None else int(mod.weight_block_size),
             }
     return m
 
@@ -719,6 +739,9 @@ def run_experiment(
             print(f"  Replacing Linears with BitLinear (ternary weights, NO activation quantization)")
         else:
             print(f"  Replacing Linears with BitLinear(mx=True, block_size={mx_block}, bits={activation_range})")
+        if spec.get("weight_block"):
+            replace_kwargs["weight_block_size"] = int(spec["weight_block"])
+            print(f"  Block-wise ternary WEIGHTS: blocks of {spec['weight_block']} along in_features")
         replace_modules(model, nn.Linear, BitLinear, replace_kwargs)
 
         if spec["mix_blocks"] is not None or spec["mix_bits"] is not None:
@@ -1001,6 +1024,7 @@ def run_experiment(
         "no_act_quant": no_act_quant,
         "mix_blocks": list(spec["mix_blocks"]) if spec["mix_blocks"] else None,
         "mix_bits": list(spec["mix_bits"]) if spec["mix_bits"] else None,
+        "weight_block": spec.get("weight_block"),
         "layer_quant_map": quant_map if not no_quant else {},
         "lr_schedule": lr_schedule,
         "optimizer": optimizer_type,
