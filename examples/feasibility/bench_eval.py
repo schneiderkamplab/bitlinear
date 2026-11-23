@@ -47,6 +47,9 @@ def wait_health(base, timeout=900):
 
 def serve(ckpt, port, gpu_mem, log_path):
     env = dict(os.environ)
+    # eager mode routes sampling through flashinfer JIT, which needs nvcc —
+    # bench nodes have no CUDA toolkit, so force the native sampler
+    env.setdefault("VLLM_USE_FLASHINFER_SAMPLER", "0")
     log = open(log_path, "w")
     proc = subprocess.Popen(
         [sys.executable, "-m", "vllm.entrypoints.openai.api_server",
