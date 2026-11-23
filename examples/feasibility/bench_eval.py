@@ -68,10 +68,9 @@ def serve(ckpt, port, gpu_mem, log_path):
 
 
 def run_tasks(base, port, limit, log_dir):
-    os.environ["OPENAI_API_KEY"] = "dummy"
-    os.environ["OPENAI_BASE_URL"] = base + "/v1"
-    os.environ["OPENAI_VLLM_API_KEY"] = "dummy"
-    os.environ["OPENAI_VLLM_BASE_URL"] = base + "/v1"
+    # inspect_ai's native vllm provider: connect to our running vLLM server
+    os.environ["VLLM_API_KEY"] = "dummy"
+    os.environ["VLLM_BASE_URL"] = base + "/v1"
     os.environ.setdefault("VLLM_WORKER_MULTIPROC_METHOD", "spawn")
 
     from inspect_ai import eval as ia_eval
@@ -83,7 +82,7 @@ def run_tasks(base, port, limit, log_dir):
     tasks = [hellaswag(), arc_challenge(), piqa(), winogrande()]
     logs = ia_eval(
         tasks,
-        model="openai-api/vllm/m",
+        model="vllm/m",
         limit=limit,
         log_dir=str(log_dir),
         max_connections=16,
