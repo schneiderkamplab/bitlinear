@@ -52,8 +52,7 @@ def serve(ckpt, port, gpu_mem, log_path):
         [sys.executable, "-m", "vllm.entrypoints.openai.api_server",
          "--model", str(ckpt), "--served-model-name", "m",
          "--port", str(port), "--gpu-memory-utilization", str(gpu_mem),
-         "--max-model-len", "2048", "--dtype", "bfloat16",
-         "--disable-log-requests"],
+         "--max-model-len", "2048", "--dtype", "bfloat16"],
         stdout=log, stderr=subprocess.STDOUT, env=env,
         start_new_session=True,
     )
