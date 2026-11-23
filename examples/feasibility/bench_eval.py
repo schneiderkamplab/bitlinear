@@ -87,15 +87,15 @@ def run_tasks(base, port, limit, log_dir):
         log_dir=str(log_dir),
         max_connections=16,
         temperature=0.0,
-        max_tokens=8,
+        max_tokens=32,
     )
     rows = []
     for lg in logs:
         name = lg.eval.task
         acc = None
         if lg.results and lg.results.scores:
-            m = lg.results.scores[0].metrics
-            acc = m.get("accuracy", {}).get("value")
+            m = lg.results.scores[0].metrics.get("accuracy")
+            acc = getattr(m, "value", None)
         rows.append({"task": name, "accuracy": acc, "samples": limit})
     return rows
 
