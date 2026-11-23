@@ -74,11 +74,11 @@ def run_tasks(base, port, limit, log_dir):
 
     from inspect_ai import eval as ia_eval
     from inspect_evals.hellaswag import hellaswag
-    from inspect_evals.arc import arc
+    from inspect_evals.arc import arc_challenge
     from inspect_evals.piqa import piqa
     from inspect_evals.winogrande import winogrande
 
-    tasks = [hellaswag(), arc(), piqa(), winogrande()]
+    tasks = [hellaswag(), arc_challenge(), piqa(), winogrande()]
     logs = ia_eval(
         tasks,
         model="openai-api/m",
