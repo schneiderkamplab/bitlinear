@@ -1,0 +1,14 @@
+run_id,config,seed,train_loss,train_loss_last100,val_loss,val_best,test_loss,gen_gap_test_minus_train,steps,act_snr_db_pre,act_snr_db_post,snr_early,snr_mid,snr_late,ms_per_step,peak_mem_gb,total_wall_time_s,checkpoint
+olmo2-1b_ternary_only_seed42,ternary_only,42,1.825668,1.858816,1.054310,1.054310,1.102451,-0.723217,1250,0.0000,0.0000,nan,nan,nan,6.43,19.13,2220.2,checkpoints/olmo2-1b_ternary_only_seed42
+olmo2-1b_ternary_only_w32_seed42,ternary_only_w32,42,1.623669,1.652492,0.950079,0.950079,0.992815,-0.630855,1250,0.0000,0.0000,nan,nan,nan,6.58,19.13,2241.3,checkpoints/olmo2-1b_ternary_only_w32_seed42
+olmo2-1b_block=32_bits=8_seed42,block=32_bits=8,42,2.028679,2.061828,1.261126,1.261126,1.314065,-0.714614,1250,42.7368,41.9043,41.9530,41.7857,41.9762,6.19,19.13,3463.2,checkpoints/olmo2-1b_block=32_bits=8_seed42
+olmo2-1b_block=32_bits=8_w32_seed42,block=32_bits=8_w32,42,1.963486,1.995458,1.222327,1.222327,1.276012,-0.687474,1250,42.7576,41.7786,41.9048,41.5937,41.8388,8.10,19.13,3767.7,checkpoints/olmo2-1b_block=32_bits=8_w32_seed42
+olmo2-1b_block=full_bits=4_seed42,block=full_bits=4,42,2.371068,2.406995,1.545531,1.545531,1.607084,-0.763985,1250,11.8572,14.0071,14.0198,14.2762,13.7176,13.10,19.13,3706.7,checkpoints/olmo2-1b_block=full_bits=4_seed42
+olmo3-7b_bf16_seed42,bf16,42,0.531914,0.534429,0.460776,0.359398,0.478847,-0.053067,1250,0.0000,0.0000,nan,nan,nan,175.10,46.01,5181.4,checkpoints/olmo3-7b_bf16_seed42
+olmo3-7b_ternary_only_seed42,ternary_only,42,1.110009,1.128633,0.684473,0.621968,0.712461,-0.397548,1250,0.0000,0.0000,nan,nan,nan,175.03,48.02,8456.5,checkpoints/olmo3-7b_ternary_only_seed42
+olmo3-7b_ternary_only_w32_seed42,ternary_only_w32,42,0.992194,1.007780,0.636360,0.560476,0.663526,-0.328668,1250,0.0000,0.0000,nan,nan,nan,182.21,48.07,10414.1,checkpoints/olmo3-7b_ternary_only_w32_seed42
+olmo3-7b_block=32_bits=4_seed42,block=32_bits=4,42,1.240346,1.262609,0.737188,0.692363,0.771983,-0.468362,1250,19.3080,18.5726,18.4192,18.2870,19.0115,175.11,48.12,8114.3,checkpoints/olmo3-7b_block=32_bits=4_seed42
+olmo3-7b_block=32_bits=8-4_seed42,block=32_bits=8-4,42,1.207603,1.228562,0.733658,0.686711,0.768006,-0.439597,1250,31.0616,30.1930,41.4778,30.1265,18.9749,184.88,48.12,6019.6,checkpoints/olmo3-7b_block=32_bits=8-4_seed42
+olmo3-7b_block=32_bits=8_seed42,block=32_bits=8,42,1.194649,1.215352,0.726835,0.676616,0.759061,-0.435588,1250,42.6753,41.7520,41.4713,41.5586,42.2261,174.75,48.05,13164.9,checkpoints/olmo3-7b_block=32_bits=8_seed42
+olmo3-7b_block=32_bits=8_w32_seed42,block=32_bits=8_w32,42,1.099460,1.118029,0.676965,0.617042,0.705932,-0.393528,1250,42.7754,41.6880,41.2722,41.5381,42.2536,181.70,48.10,14969.7,checkpoints/olmo3-7b_block=32_bits=8_w32_seed42
+olmo3-7b_block=full_bits=8_seed42,block=full_bits=8,42,1.198198,1.219080,0.725777,0.675589,0.758771,-0.439426,1250,32.8779,28.4515,26.3830,27.2825,31.6888,176.86,48.05,14580.9,checkpoints/olmo3-7b_block=full_bits=8_seed42

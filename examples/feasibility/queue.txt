@@ -1,0 +1,24 @@
+# BitLinear MX overnight queue — single seed 42, priority order.
+# Format: <model-tag> <config-token>
+#   model-tag: olmo3-7b | olmo2-1b
+#   config:    bf16 | ternary_only | block:bits | mixed ('32:8-4', '16-64:8', '16-full:4')
+
+# --- P0: fair 7B core ---
+olmo3-7b 32:8
+olmo3-7b full:8
+olmo3-7b ternary_only
+olmo3-7b 32:4
+olmo3-7b bf16
+
+# --- P1: 7B mixed + block-size confirmation ---
+olmo3-7b 32:8-4
+olmo3-7b 64:8
+olmo3-7b 128:8
+
+# --- P2: 1B block-size ablation ---
+olmo2-1b 64:8
+olmo2-1b 128:8
+olmo2-1b 256:8
+olmo2-1b 64:4
+olmo2-1b 16-64:8
+olmo2-1b 16-full:4

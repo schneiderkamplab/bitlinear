@@ -160,6 +160,101 @@ The Phase 1 and 2 results lacked controls: no full-precision baseline, no ternar
 
 ---
 
+## Phase 4: Resumable 7B Pipeline + Block-Wise Ternary Weights (Nov 22–23, 2026)
+
+### Setup (new protocol, supersedes Phase 3's runner)
+
+- **Single seed 42 everywhere** (deliberate: no 3× duplication), frozen splits `splits/seed42.json`
+  (train 20k / val 4k / test 4k, stream-order slices of the Dolci pool, no shuffle, pool cached).
+- **Fully resumable**: rotating atomic resume checkpoints every 250 steps, atomic result JSONs,
+  ledger.jsonl event log, pid-based lock; restart = re-run the runner (survived 3 real restarts).
+- Fair hyperparams as Phase 3; 7B uses adamw8bit, 1B adamw; cosine LR + 10% warmup; 1250 steps.
+- New experiment axis: **block-wise ternary weights** (`wN` suffix) — per-block AbsMean scale
+  (blocks of N along in_features, MX convention) instead of one global AbsMean deciding the
+  {-1, 0, +1} mapping. Implemented as `BitLinear(weight_block_size=N)`; default `None` is
+  byte-identical to the old path.
+
+### OLMo-3-7B fair results (seed 42, 1250 steps)
+
+| config | val | test | train | gap (test−train) | act SNR |
+|---|---|---|---|---|---|
+| **bf16** (ceiling) | **0.4608** | **0.4788** | 0.5319 | −0.053 | — |
+| **ternary_only_w32** | **0.6364** | **0.6635** | 0.9922 | −0.329 | — |
+| ternary_only | 0.6845 | 0.7125 | 1.1100 | −0.398 | — |
+| full:8 | 0.7258 | 0.7588 | 1.1982 | −0.439 | 28.5 dB |
+| 32:8 | 0.7268 | 0.7591 | 1.1946 | −0.436 | 41.8 dB |
+| 32:8w32 | 0.6770 | 0.7059 | 1.0995 | −0.394 | 41.8 dB |
+| 32:8-4 (mixed bits) | 0.7337 | 0.7680 | 1.2076 | −0.440 | 30.2 dB |
+| 32:4 | 0.7372 | 0.7720 | 1.2403 | −0.468 | 18.6 dB |
+| full:4 | *(interrupted by allocation loss, rerun pending)* | | | | |
+
+Pipeline validation: bf16 train loss 0.5319 reproduces the Oct-2 runs' 0.5315/0.5318; bf16 val
+0.4608 slightly beats the old 0.4682–0.4703 ceiling.
+
+### Finding A — the activation-block null result, explained
+
+`32:8` vs `full:8`: Δval = 0.001 despite a 13 dB SNR gap. The fair-1B trend (−0.0043) had already
+shrunk the old Phase-1 gap (−0.013, flat LR, single seed); at 7B with cosine annealing it is gone.
+**SNR only predicts loss below an absorption threshold**: 18.6→28.5→41.8 dB maps to
++0.011 / +0.041 / +0.042 penalties — 28.5 and 41.8 dB are both "free". LayerNorm before every
+BitLinear tames activations enough that 8-bit per-tensor is already above the threshold.
+Consequence: the old "32 > full" result was a low-bits effect, not a general one
+(`full:4` at 7B, pending, tests this directly; `1b full:4` = 1.5455 vs 1B `32:4` not yet rerun
+under this protocol).
+
+### Finding B — block-wise ternary weights are the real lever (wN)
+
+The hypothesis: with one global AbsMean scale, low-magnitude regions fall below the ternary
+decision threshold and quantize to **all-zero dead blocks**; per-block scales revive them.
+
+Static weight-fidelity analysis of the pretrained 7B (225 matrices, `analysis_weights.py`):
+
+| scheme | nonzero | relMSE | correct (vs oracle) | dead blocks |
+|---|---|---|---|---|
+| global | 0.650 | 0.308 | 0.844 | — |
+| block16 | 0.693 | 0.249 | 0.858 | 0.008 |
+| block32 | 0.688 | 0.259 | 0.854 | 0.008 |
+| block64 | 0.685 | 0.263 | 0.853 | 0.008 |
+| block128 | 0.684 | 0.266 | 0.852 | 0.008 |
+
+block-32 vs global assignment: 6.3% of weights **revived** (0→±1), 2.5% killed (±1→0),
+**zero sign flips**, 91% agreement; MSE −16%, uniform across depth (early layers most).
+
+Zero-training damage test (`test_w32_minimal.py`, 1B, 256 frozen val examples): bf16 1.136;
+global ternary 11.88; w32 11.02; w128 10.96 (non-monotonic in block size; all still ~10× bf16 —
+ternary destroys the pretrained model either way, training recovers from rubble).
+
+**But training amplifies the init advantage ~5×** (trained val, seed 42):
+
+| comparison | 1B val | 7B val |
+|---|---|---|
+| ternary_only → ternary_only_w32 | 1.0543 → **0.9501** (−0.104) | 0.6845 → **0.6364** (−0.048) |
+| 32:8 → 32:8w32 | 1.2611 → 1.2223 (−0.039) | 0.7268 → **0.6770** (−0.050) |
+
+- `ternary_only_w32` is the best quantized config of the entire study by a wide margin.
+- Effect replicates at both scales with same-protocol 1B baselines, and the generalization gap
+  *shrinks* with w32 (7B −0.398 → −0.329): genuinely better weights, not a regularization artifact.
+- `32:8-4` (8-bit early / 4-bit late activations) is slightly *worse* than plain `32:8`
+  (0.7337 vs 0.7268): the mixed-activation idea is dead.
+
+### Unified rule
+
+> Weights are trainable → quantization error is a representational constraint, and scale
+> granularity enlarges the representable set (coarser grid ⇒ more to gain ⇒ w32 helps a lot).
+> Activations are frozen → quantization error is noise that only bites below the absorption
+> threshold (~20–30 dB): 8-bit blocked vs per-tensor both above (no effect), 4-bit below
+> (blocks essential). Microscaling matters exactly where the user's coarseness intuition says.
+
+### Open follow-ups
+
+- `full:4` 7B rerun (interrupted) → completes the {block, full} × {4, 8}-bit activation grid.
+- 4-bit × wN interaction (`32:4w32`): does weight-blocking rescue 4-bit activation configs?
+- Why does the 1B w32 benefit shrink under 8-bit act quant (−0.104 → −0.039) while the 7B
+  benefit does not? Single seed; needs replication before any claim.
+- P3 benchmarks (inspect-ai, generation-scored) on the saved checkpoints.
+
+---
+
 ## Visualizations
 
 3D activation magnitude surface plots and quantization error surfaces were generated for 5 configs × 3 layer depths = 27 plots:
@@ -176,11 +271,21 @@ The error plots clearly show:
 
 ## Artifacts
 
+- `results/` — per-unit result JSONs from the Phase-4 resumable pipeline (13 units, seed 42)
+- `results/summary.csv` — one row per completed unit (losses, SNR by depth, wall time)
+- `results/weight_block_analysis_7b.json` — 225-matrix weight ternary fidelity analysis
+- `results/weightblock_minimal.json` — zero-training wN damage test (1B)
+- `figures/loss_curves.png`, `val_curves.png`, `snr_by_depth.png`, `snr_pre_post.png`,
+  `block_tradeoff.png`, `generalization_gap.png` — Phase-4 figures (regenerated by `plot_results.py`)
+- `analysis_weights.py` — weight fidelity analysis (CPU, streams safetensors shards)
+- `test_w32_minimal.py` — zero-training wN viability test
+- `runner.sh` / `dashboard.py` / `run.sh` / `queue.txt` — resumable queue stack
+- `splits/seed42.json` — frozen train/val/test splits (provenance in every result JSON)
 - `results_fair_1b.json` — 1B fair experiment (5 configs × 3 seeds = 15 runs)
-- `results_fair_7b.json` — 7B fair experiment (in progress)
+- `results_fair_7b.json` — 7B fair experiment (superseded by Phase-4 pipeline)
 - `results_7b_sweep.json` — full 12-config 7B sweep (500 samples)
 - `results_7b_long.json` — 3-config 7B long run (20k samples)
 - `results_full_sweep.json` — full 12-config 1B sweep (500 samples)
-- `study.py` — experiment script (supports `--configs`, `--cache-data`, `--seeds`, `--lr-schedule`, `--optimizer`, `--no-wandb`)
+- `study.py` — experiment script (supports `--configs`, `--cache-data`, `--seeds`, `--lr-schedule`, `--optimizer`, `--no-wandb`, `wN` config suffixes)
 - `visualize_activations.py` — 3D surface plot generator
 - `dashboard.sh` — live tmux dashboard

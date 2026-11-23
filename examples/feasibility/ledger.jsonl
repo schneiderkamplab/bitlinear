@@ -1,0 +1,45 @@
+{"ts": 1795302239.3026667, "ts_h": "2026-11-22 00:03:59", "event": "claimed", "run_id": "olmo3-7b_block=32_bits=8_seed42"}
+{"ts": 1795302386.4379423, "ts_h": "2026-11-22 00:06:26", "event": "start", "run_id": "olmo3-7b_block=32_bits=8_seed42", "step": 0}
+{"ts": 1795304976.060555, "ts_h": "2026-11-22 00:49:36", "event": "ckpt", "run_id": "olmo3-7b_block=32_bits=8_seed42", "step": 250, "val": 1.237474499844922}
+{"ts": 1795307507.3156385, "ts_h": "2026-11-22 01:31:47", "event": "ckpt", "run_id": "olmo3-7b_block=32_bits=8_seed42", "step": 500, "val": 0.9557930432386995}
+{"ts": 1795310046.6571696, "ts_h": "2026-11-22 02:14:06", "event": "ckpt", "run_id": "olmo3-7b_block=32_bits=8_seed42", "step": 750, "val": 0.7179817495052275}
+{"ts": 1795312570.3728433, "ts_h": "2026-11-22 02:56:10", "event": "ckpt", "run_id": "olmo3-7b_block=32_bits=8_seed42", "step": 1000, "val": 0.6766164938124374}
+{"ts": 1795315538.9460506, "ts_h": "2026-11-22 03:45:38", "event": "ckpt_final", "run_id": "olmo3-7b_block=32_bits=8_seed42", "path": "checkpoints/olmo3-7b_block=32_bits=8_seed42"}
+{"ts": 1795315542.8057075, "ts_h": "2026-11-22 03:45:42", "event": "done", "run_id": "olmo3-7b_block=32_bits=8_seed42", "val": 0.7268350000492056, "test": 0.7590610882225847}
+{"ts": 1795315563.9010844, "ts_h": "2026-11-22 03:46:03", "event": "claimed", "run_id": "olmo3-7b_block=full_bits=8_seed42"}
+{"ts": 1795315579.1401875, "ts_h": "2026-11-22 03:46:19", "event": "start", "run_id": "olmo3-7b_block=full_bits=8_seed42", "step": 0}
+{"ts": 1795318398.8024967, "ts_h": "2026-11-22 04:33:18", "event": "ckpt", "run_id": "olmo3-7b_block=full_bits=8_seed42", "step": 250, "val": 1.2369190307625235}
+{"ts": 1795321121.9164276, "ts_h": "2026-11-22 05:18:41", "event": "ckpt", "run_id": "olmo3-7b_block=full_bits=8_seed42", "step": 500, "val": 0.9595272535229701}
+{"ts": 1795323916.3655446, "ts_h": "2026-11-22 06:05:16", "event": "ckpt", "run_id": "olmo3-7b_block=full_bits=8_seed42", "step": 750, "val": 0.7166883574235041}
+{"ts": 1795326831.455169, "ts_h": "2026-11-22 06:53:51", "event": "ckpt", "run_id": "olmo3-7b_block=full_bits=8_seed42", "step": 1000, "val": 0.6755893756264458}
+{"ts": 1795330147.1061265, "ts_h": "2026-11-22 07:49:07", "event": "ckpt_final", "run_id": "olmo3-7b_block=full_bits=8_seed42", "path": "checkpoints/olmo3-7b_block=full_bits=8_seed42"}
+{"ts": 1795330151.1319292, "ts_h": "2026-11-22 07:49:11", "event": "done", "run_id": "olmo3-7b_block=full_bits=8_seed42", "val": 0.7257769350199735, "test": 0.75877141554369}
+{"ts": 1795330173.93032, "ts_h": "2026-11-22 07:49:33", "event": "claimed", "run_id": "olmo3-7b_ternary_only_seed42"}
+{"ts": 1795330206.4873776, "ts_h": "2026-11-22 07:50:06", "event": "claimed", "run_id": "olmo3-7b_ternary_only_seed42"}
+{"ts": 1795330234.0445185, "ts_h": "2026-11-22 07:50:34", "event": "claimed", "run_id": "olmo3-7b_block=32_bits=4_seed42"}
+{"ts": 1795330248.8411117, "ts_h": "2026-11-22 07:50:48", "event": "start", "run_id": "olmo3-7b_block=32_bits=4_seed42", "step": 0}
+{"ts": 1795332840.0374494, "ts_h": "2026-11-22 08:34:00", "event": "ckpt", "run_id": "olmo3-7b_block=32_bits=4_seed42", "step": 250, "val": 1.2629797479334441}
+{"ts": 1795335358.6129918, "ts_h": "2026-11-22 09:15:58", "event": "ckpt", "run_id": "olmo3-7b_block=32_bits=4_seed42", "step": 500, "val": 0.9758808070049241}
+{"ts": 1795337522.4406314, "ts_h": "2026-11-22 09:52:02", "event": "claimed", "run_id": "olmo3-7b_ternary_only_seed42"}
+{"ts": 1795337555.497452, "ts_h": "2026-11-22 09:52:35", "event": "claimed", "run_id": "olmo3-7b_ternary_only_seed42"}
+{"ts": 1795337585.8812377, "ts_h": "2026-11-22 09:53:05", "event": "claimed", "run_id": "olmo3-7b_block=32_bits=4_seed42"}
+{"ts": 1795337631.7401729, "ts_h": "2026-11-22 09:53:51", "event": "claimed", "run_id": "olmo3-7b_ternary_only_seed42"}
+{"ts": 1795337643.5083635, "ts_h": "2026-11-22 09:54:03", "event": "start", "run_id": "olmo3-7b_ternary_only_seed42", "step": 0}
+{"ts": 1795339255.1998458, "ts_h": "2026-11-22 10:20:55", "event": "ckpt", "run_id": "olmo3-7b_ternary_only_seed42", "step": 250, "val": 1.1379578574710556}
+{"ts": 1795340887.2925272, "ts_h": "2026-11-22 10:48:07", "event": "ckpt", "run_id": "olmo3-7b_ternary_only_seed42", "step": 500, "val": 0.9076474541181094}
+{"ts": 1795342505.922231, "ts_h": "2026-11-22 11:15:05", "event": "ckpt", "run_id": "olmo3-7b_ternary_only_seed42", "step": 750, "val": 0.6679964801160141}
+{"ts": 1795344131.1465669, "ts_h": "2026-11-22 11:42:11", "event": "ckpt", "run_id": "olmo3-7b_ternary_only_seed42", "step": 1000, "val": 0.6219682859418216}
+{"ts": 1795346090.4452403, "ts_h": "2026-11-22 12:14:50", "event": "ckpt_final", "run_id": "olmo3-7b_ternary_only_seed42", "path": "checkpoints/olmo3-7b_ternary_only_seed42"}
+{"ts": 1795346092.2327635, "ts_h": "2026-11-22 12:14:52", "event": "done", "run_id": "olmo3-7b_ternary_only_seed42", "val": 0.6844733879190966, "test": 0.7124610721030606}
+{"ts": 1795346114.3652306, "ts_h": "2026-11-22 12:15:14", "event": "claimed", "run_id": "olmo3-7b_block=32_bits=4_seed42"}
+{"ts": 1795346144.3895233, "ts_h": "2026-11-22 12:15:44", "event": "resume", "run_id": "olmo3-7b_block=32_bits=4_seed42", "step": 500}
+{"ts": 1795348712.7867231, "ts_h": "2026-11-22 12:58:32", "event": "ckpt", "run_id": "olmo3-7b_block=32_bits=4_seed42", "step": 750, "val": 0.734535163584967}
+{"ts": 1795351244.3305693, "ts_h": "2026-11-22 13:40:44", "event": "ckpt", "run_id": "olmo3-7b_block=32_bits=4_seed42", "step": 1000, "val": 0.6923627571967274}
+{"ts": 1795354230.9998286, "ts_h": "2026-11-22 14:30:30", "event": "ckpt_final", "run_id": "olmo3-7b_block=32_bits=4_seed42", "path": "checkpoints/olmo3-7b_block=32_bits=4_seed42"}
+{"ts": 1795354234.6529915, "ts_h": "2026-11-22 14:30:34", "event": "done", "run_id": "olmo3-7b_block=32_bits=4_seed42", "val": 0.7371884028188586, "test": 0.7719833564314966}
+{"ts": 1795354256.1368945, "ts_h": "2026-11-22 14:30:56", "event": "claimed", "run_id": "olmo3-7b_bf16_seed42"}
+{"ts": 1795354266.7183366, "ts_h": "2026-11-22 14:31:06", "event": "start", "run_id": "olmo3-7b_bf16_seed42", "step": 0}
+{"ts": 1795355243.611951, "ts_h": "2026-11-22 14:47:23", "event": "ckpt", "run_id": "olmo3-7b_bf16_seed42", "step": 250, "val": 0.6166431721321727}
+{"ts": 1795356233.4723344, "ts_h": "2026-11-22 15:03:53", "event": "ckpt", "run_id": "olmo3-7b_bf16_seed42", "step": 500, "val": 0.5325403084848542}
+{"ts": 1795357218.9089413, "ts_h": "2026-11-22 15:20:18", "event": "ckpt", "run_id": "olmo3-7b_bf16_seed42", "step": 750, "val": 0.42335767165568555}
+{"ts": 1795358203.547298, "ts_h": "2026-11-22 15:36:43", "event": "ckpt", "run_id": "olmo3-7b_bf16_seed42", "step": 1000, "val": 0.359397775120676}
