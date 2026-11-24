@@ -107,6 +107,8 @@ def main():
         if "loader" not in _state:
             from transformers import AutoTokenizer
             tok = AutoTokenizer.from_pretrained(args.model)
+            if tok.chat_template is None:
+                tok.chat_template = study.OLMO_CHAT_TEMPLATE
             if tok.pad_token is None:
                 tok.pad_token = tok.eos_token
             cache = HERE / "cache" / f"pool_ptq_{tag}.pt"
