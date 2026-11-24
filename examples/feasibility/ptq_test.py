@@ -160,6 +160,10 @@ def main():
             for block in [None, 32]:
                 run(f"w32_act{bits}_{block if block else 'full'}",
                     weights="ternary", weight_block=32, act_bits=bits, act_block=block)
+                # fair comparison: global-scale weights under the SAME activation
+                # path (both then include BitLinear's internal LayerNorm)
+                run(f"ternaryglobal_act{bits}_{block if block else 'full'}",
+                    weights="ternary", weight_block=None, act_bits=bits, act_block=block)
 
     print(f"\n== PTQ summary ({tag}) ==")
     for r in sorted(rows, key=lambda r: r["config"]):
