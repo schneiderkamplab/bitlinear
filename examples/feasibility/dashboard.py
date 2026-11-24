@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Render the overnight-queue overview table from queue.txt + results/ + status_live.json."""
 import json
+import os
 import re
 import time
 from pathlib import Path
@@ -27,12 +28,13 @@ def fmt(x, f):
 
 def main():
     queue = []
-    for line in (HERE / "queue.txt").read_text().splitlines():
+    queue_file = os.environ.get("DASH_QUEUE", "queue.txt")
+    for line in (HERE / queue_file).read_text().splitlines():
         line = line.strip()
         if line and not line.startswith("#"):
             parts = line.split()
-            if len(parts) == 2:
-                queue.append(tuple(parts))
+            if len(parts) in (2, 3):  # [seed] column tolerated (tiny tier)
+                queue.append(tuple(parts[:2]))
 
     status = {}
     sf = HERE / "status_live.json"

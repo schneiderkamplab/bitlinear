@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Tiny-model calibration queue — Phase 6a (Nov 24).
+# Format: <tag> <config-token> [seed]
+# Order: seed-42 sweep first (fast calibration signal), then seeds 43/44.
+# Protocol: 20000 train / 4000 val / 4000 test, eff. batch 16, seq 1024,
+# lr 1e-4 cosine, AdamW, 1250 steps/unit.
+
+# ---- seed 42 (calibration pass criterion)
+gemma3-270m bf16 42
+gemma3-270m ternary_only 42
+gemma3-270m ternary_only_w32 42
+gemma3-270m 32:8 42
+gemma3-270m 32:8w32 42
+gemma3-270m full:4 42
+smollm2-135m bf16 42
+smollm2-135m ternary_only 42
+smollm2-135m ternary_only_w32 42
+smollm2-135m 32:8 42
+smollm2-135m 32:8w32 42
+smollm2-135m full:4 42
+
+# ---- seeds 43/44 (error bars)
+gemma3-270m bf16 43
+gemma3-270m ternary_only 43
+gemma3-270m ternary_only_w32 43
+gemma3-270m 32:8 43
+gemma3-270m 32:8w32 43
+gemma3-270m full:4 43
+gemma3-270m bf16 44
+gemma3-270m ternary_only 44
+gemma3-270m ternary_only_w32 44
+gemma3-270m 32:8 44
+gemma3-270m 32:8w32 44
+gemma3-270m full:4 44
+smollm2-135m bf16 43
+smollm2-135m ternary_only 43
+smollm2-135m ternary_only_w32 43
+smollm2-135m 32:8 43
+smollm2-135m 32:8w32 43
+smollm2-135m full:4 43
+smollm2-135m bf16 44
+smollm2-135m ternary_only 44
+smollm2-135m ternary_only_w32 44
+smollm2-135m 32:8 44
+smollm2-135m 32:8w32 44
+smollm2-135m full:4 44
+
+# ---- optional third rung (decide later; uncomment to include)
+# smollm2-360m bf16 42
+# smollm2-360m ternary_only 42
+# smollm2-360m ternary_only_w32 42
+# smollm2-360m 32:8 42
+# smollm2-360m 32:8w32 42
+# smollm2-360m full:4 42
