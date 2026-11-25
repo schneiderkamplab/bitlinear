@@ -63,3 +63,8 @@ gemma3-270m full:8 44
 smollm2-135m full:8 42
 olmo2-1b full:8 42
 olmo2-1b bf16 42
+
+# ---- LR-ladder follow-up (lr3e4 recovered 1.8 of 6 nats and un-stuck the
+#      trajectory; test the next rung + gemma fairness control)
+smollm2-135m ternary_only 42 1e-3 --run-id smollm2-135m_ternary_only_lr1e3_seed42
+gemma3-270m ternary_only 42 3e-4 --run-id gemma3-270m_ternary_only_lr3e4_seed42
