@@ -77,6 +77,13 @@ while read -r tag cfg seed lr extra; do
 
     name=$(config_to_name "$cfg")
     run_id="${tag}_${name}_seed${seed}"
+    # honor a --run-id override in the extra column (diagnostic units that
+    # share tag/cfg/seed with a completed unit)
+    case " $extra " in
+        *" --run-id "*)
+            run_id=${extra#*--run-id }
+            run_id=${run_id%% *} ;;
+    esac
 
     if [ -f "results/${run_id}.json" ]; then
         echo "[skip] $run_id done"
