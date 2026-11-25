@@ -1,11 +1,21 @@
 #!/usr/bin/env bash
-# Tiny-model calibration queue — Phase 6a (Nov 24).
-# Format: <tag> <config-token> [seed]
-# Order: seed-42 sweep first (fast calibration signal), then seeds 43/44.
+# Tiny-model calibration queue — Phase 6a (Nov 24). Reordered Nov 25:
+# collapse diagnostics first (the remaining smollm2 seed units only
+# re-measure a known catastrophe; the runner skips completed units).
+# Format: <tag> <config-token> [seed] [lr] [extra args...]
 # Protocol: 20000 train / 4000 val / 4000 test, eff. batch 16, seq 1024,
 # lr 1e-4 cosine, AdamW, 1250 steps/unit.
 
-# ---- seed 42 (calibration pass criterion)
+# ---- SmolLM2-135M collapse diagnostics (360m width test, higher LR,
+#      bf16 head). See ledger trajectories: quantized smollm2 flatlines
+#      by step 500 while gemma trains down normally.
+smollm2-360m bf16 42
+smollm2-360m ternary_only 42
+smollm2-360m ternary_only_w32 42
+smollm2-135m ternary_only 42 3e-4 --run-id smollm2-135m_ternary_only_lr3e4_seed42
+smollm2-135m ternary_only 42 1e-4 --no-quant-head --run-id smollm2-135m_ternary_only_nohd_seed42
+
+# ---- seed 42 (calibration pass criterion; completed units are skipped)
 gemma3-270m bf16 42
 gemma3-270m ternary_only 42
 gemma3-270m ternary_only_w32 42
@@ -44,23 +54,6 @@ smollm2-135m ternary_only_w32 44
 smollm2-135m 32:8 44
 smollm2-135m 32:8w32 44
 smollm2-135m full:4 44
-
-# ---- optional third rung (decide later; uncomment to include)
-# smollm2-360m bf16 42
-# smollm2-360m ternary_only 42
-# smollm2-360m ternary_only_w32 42
-# smollm2-360m 32:8 42
-# smollm2-360m 32:8w32 42
-# smollm2-360m full:4 42
-
-# ---- SmolLM2-135M collapse diagnostics (queue order: 360m width test,
-#      higher LR, bf16 head). See ledger trajectories: quantized smollm2
-#      flatlines by step 500 while gemma trains down normally.
-smollm2-360m bf16 42
-smollm2-360m ternary_only 42
-smollm2-360m ternary_only_w32 42
-smollm2-135m ternary_only 42 3e-4 --run-id smollm2-135m_ternary_only_lr3e4_seed42
-smollm2-135m ternary_only 42 1e-4 --no-quant-head --run-id smollm2-135m_ternary_only_nohd_seed42
 
 # ---- sanity baseline: plain BitLinear WITHOUT block-MX (per-tensor scales,
 #      classic b1.58 recipe: global ternary weights + per-token 8-bit acts)
