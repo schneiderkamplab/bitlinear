@@ -37,7 +37,16 @@ model_of() {
         gemma3-270m)  echo "$MODELS_ROOT/gemma3" ;;
         smollm2-135m) echo "$MODELS_ROOT/smollm2_135m" ;;
         smollm2-360m) echo "$MODELS_ROOT/smollm2_360m" ;;
+        olmo2-1b)     echo "$MODELS_ROOT/olmo_2_1b" ;;
         *) echo "" ;;
+    esac
+}
+
+# per-tokenizer pool cache + splits; OLMo-1B reuses the ORIGINAL study pool
+data_of() {
+    case "$1" in
+        olmo2-1b) echo "cache/pool.pt splits/seed42.json 2 8" ;;
+        *)        echo "cache/pool_${1}.pt splits/seed42_${1}.json 4 4" ;;
     esac
 }
 
@@ -74,6 +83,7 @@ while read -r tag cfg seed; do
         echo "[skip] unknown model tag '$tag'"
         continue
     fi
+    read POOL SPLITS BS ACC <<< "$(data_of "$tag")"
 
     attempt=$((attempt + 1))
     echo "[run ] $run_id (attempt ${attempt})"
@@ -82,12 +92,12 @@ while read -r tag cfg seed; do
     for try in 1 2; do
         $PY study.py \
             --model "$MODEL" --model-tag "$tag" --configs "$cfg" --seed "$seed" \
-            --batch-size 4 --grad-accum 4 --optimizer adamw \
+            --batch-size "$BS" --grad-accum "$ACC" --optimizer adamw \
             --max-seq-len 1024 --lr-schedule cosine --lr 1e-4 \
             --epochs 1 \
             --train-samples 20000 --val-samples 4000 --test-samples 4000 \
-            --pool-cache "cache/pool_${tag}.pt" \
-            --splits-file "splits/seed42_${tag}.json" \
+            --pool-cache "$POOL" \
+            --splits-file "$SPLITS" \
             --no-wandb < /dev/null 2>&1 | tee "$LOGDIR/${run_id}_a${try}.log"
 
         if [ -f "results/${run_id}.json" ]; then
@@ -101,4 +111,4 @@ while read -r tag cfg seed; do
     [ $ok -eq 0 ] && echo "[skip-failed] $run_id after 2 attempts (continuing queue)"
 done < "$QUEUE"
 
-echo "Tiny queue complete. $(ls results/gemma3-270m_*.json results/smollm2-135m_*.json 2>/dev/null | wc -l) tiny units done."
+echo "Tiny queue complete. $(ls results/gemma3-270m_*.json results/smollm2-135m_*.json results/olmo2-1b_*.json 2>/dev/null | wc -l) tiny-tier units done."

@@ -52,3 +52,12 @@ smollm2-135m full:4 44
 # smollm2-360m 32:8 42
 # smollm2-360m 32:8w32 42
 # smollm2-360m full:4 42
+
+# ---- sanity baseline: plain BitLinear WITHOUT block-MX (per-tensor scales,
+#      classic b1.58 recipe: global ternary weights + per-token 8-bit acts)
+gemma3-270m full:8 42
+gemma3-270m full:8 43
+gemma3-270m full:8 44
+smollm2-135m full:8 42
+olmo2-1b full:8 42
+olmo2-1b bf16 42
