@@ -12,6 +12,10 @@ set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
 PY=~/miniforge3/bin/python
+# allocator: without expandable segments, the train/eval/probe shape mix
+# fragments the cache (seen: 30 GB allocated -> 84 GB reserved, starving
+# concurrent jobs on the 95 GB card)
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 QUEUE="${QUEUE:-queue_tiny.txt}"
 LOCK=running_tiny.lock
 LOGDIR=logs
