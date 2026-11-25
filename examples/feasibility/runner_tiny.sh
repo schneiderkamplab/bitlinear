@@ -65,10 +65,11 @@ config_to_name() {
 }
 
 attempt=0
-while read -r tag cfg seed; do
+while read -r tag cfg seed lr extra; do
     [ -z "$tag" ] && continue
     case "$tag" in \#*) continue ;; esac
     seed="${seed:-42}"
+    lr="${lr:-1e-4}"
 
     name=$(config_to_name "$cfg")
     run_id="${tag}_${name}_seed${seed}"
@@ -93,12 +94,12 @@ while read -r tag cfg seed; do
         $PY study.py \
             --model "$MODEL" --model-tag "$tag" --configs "$cfg" --seed "$seed" \
             --batch-size "$BS" --grad-accum "$ACC" --optimizer adamw \
-            --max-seq-len 1024 --lr-schedule cosine --lr 1e-4 \
+            --max-seq-len 1024 --lr-schedule cosine --lr "$lr" \
             --epochs 1 \
             --train-samples 20000 --val-samples 4000 --test-samples 4000 \
             --pool-cache "$POOL" \
             --splits-file "$SPLITS" \
-            --no-wandb < /dev/null 2>&1 | tee "$LOGDIR/${run_id}_a${try}.log"
+            --no-wandb $extra < /dev/null 2>&1 | tee "$LOGDIR/${run_id}_a${try}.log"
 
         if [ -f "results/${run_id}.json" ]; then
             echo "[done] $run_id"

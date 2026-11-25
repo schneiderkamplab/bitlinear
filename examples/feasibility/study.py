@@ -742,7 +742,11 @@ def run_experiment(
         if spec.get("weight_block"):
             replace_kwargs["weight_block_size"] = int(spec["weight_block"])
             print(f"  Block-wise ternary WEIGHTS: blocks of {spec['weight_block']} along in_features")
+        orig_head = getattr(model, "lm_head", None)
         replace_modules(model, nn.Linear, BitLinear, replace_kwargs)
+        if spec.get("no_quant_head") and orig_head is not None:
+            model.lm_head = orig_head
+            print("  lm_head restored to bf16 (no_quant_head sanity diagnostic)")
 
         if spec["mix_blocks"] is not None or spec["mix_bits"] is not None:
             apply_mixed_overrides(model, spec["mix_blocks"], spec["mix_bits"], model.config.hidden_size)
@@ -1130,6 +1134,8 @@ def main():
     parser.add_argument("--run-id", type=str, default=None,
                         help="Override the run_id (default: <model-tag>_<config>_seed<seed>)")
     # presets
+    parser.add_argument("--no-quant-head", action="store_true",
+                        help="Sanity diagnostic: keep lm_head in bf16 (not BitLinear)")
     parser.add_argument("--smoke", action="store_true", help="Quick 1B smoke test")
     parser.add_argument("--smoke-7b", action="store_true", help="Quick 7B smoke test")
     parser.add_argument("--no-wandb", action="store_true", help="Disable wandb entirely")
@@ -1156,6 +1162,7 @@ def main():
             args.configs = "32:8"
 
     spec = parse_config_token(args.configs.strip())
+    spec["no_quant_head"] = args.no_quant_head
     model_tag = args.model_tag or derive_model_tag(args.model)
     run_id = args.run_id or f"{model_tag}_{spec['name']}_seed{args.seed}"
     results_file = Path(args.results_dir) / f"{run_id}.json"
