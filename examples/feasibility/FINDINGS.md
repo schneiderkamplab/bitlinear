@@ -255,6 +255,114 @@ ternary destroys the pretrained model either way, training recovers from rubble)
 
 ---
 
+## Phase 6: Tiny-Model Prototyping Tier (Nov 24–26, 2026)
+
+### Setup
+
+Two small models on-node for fast iteration: **Gemma-3-270M** (hidden 640, 18 layers) and
+**SmolLM2-135M** (hidden 576, 30 layers) + SmolLM2-360M as a diagnostic rung. Same protocol as
+Phase 4 (20k/4k/4k, eff. batch 16, seq 1024, AdamW, cosine lr 1e-4, 1250 steps/unit), now with
+**3 calibration seeds (42/43/44)** — error bars for everything. Per-tokenizer pool caches,
+resumable queue (`runner_tiny.sh`/`queue_tiny.txt`), allocator fix
+(`PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` after 30 GB-allocated→84 GB-reserved
+fragmentation was starving concurrent jobs).
+
+Gemma-270M validated as a proxy: 1250-step unit ≈ 5 min, and its loss ordering replicates 1B/7B exactly.
+
+### Calibration grid, final (val loss, 3 seeds; spread = max−min)
+
+| config | Gemma-270M | spread | SmolLM2-135M | spread |
+|---|---|---|---|---|
+| bf16 | 0.6352 | .001 | 0.7691 | .001 |
+| ternary_only | 1.4391 | .022 | 6.7676 | .040 ⚠ |
+| ternary_only_w32 | 1.2947 | .009 | 6.5388 | .024 ⚠ |
+| full:8 (no-MX BitNet baseline) | 2.4670 | .016 | 8.5641 | – |
+| 32:8 | 2.4506 | .019 | 8.6147 | .305 ⚠ |
+| 32:8w32 | 2.2432 | .014 | 7.6544 | .071 ⚠ |
+| full:4 | 3.0933 | .050 | 11.4076 | .283 ⚠ |
+
+Seed noise ±0.01–0.05 nats; all effect sizes 3–40× larger. 1B anchors filled: bf16 0.546,
+full:8 1.265 (vs 32:8 1.261 — null).
+
+### Finding F1 — weight-block (w32) gain: scale-stable, seed-replicated, downstream-confirmed
+
+w32 recovers a stable **~20% of the ternary quantization gap** at every scale:
+7B −0.048 (21%), 1B −0.104 (20%), 270M −0.144 (18%, n=3). Downstream (lm-eval 0-shot
+loglikelihood, hellaswag/arc_easy/piqa/winogrande, limit 1000, 3 seeds):
+gemma ternary pair **+1.0 pp** (per-seed +1.3/+0.8/+0.9), 32:8 pair **+0.65 pp** (3/3 signs).
+Zero extra bits.
+
+### Finding F2 — activation blocking is a bit-threshold phenomenon (now 4 regimes of evidence)
+
+Essential at 4-bit, exactly null at 8-bit — in QAT (7B/1B/270M), PTQ (3 families × 23 configs),
+SNR probes (threshold ~18–20 dB), **and now downstream** (full:8 vs 32:8: +0.02 pp at 1B,
++0.09 pp at 270M 3v3-paired; per-seed deltas ±1.5 pp noise floor). MX at 8-bit is a hardware
+decision, not an accuracy one.
+
+### Finding F3 — activation-quant cost scale law
+
+Cost of 8-bit activation quant (full:8 − ternary_only): **+0.04** (7B) → +0.20 (1B) →
+**+1.04** (270M) → +1.78 (135M). At 270M, 8-bit activation quant costs more nats than
+ternarizing every weight. Visible downstream at 135M (54.4 → 41.9 pp, −12.5).
+
+### Finding F4 — PTQ factorial (3 models × 23 configs)
+
+Activation blocks mirror the QAT threshold. Weight blocks family-dependent: Gemma 17.0→12.4,
+OLMo 11.6→11.2, **reversal** SmolLM2 13.6→22.7. Practical lattice `w32 + act4-bit-block32`
+beats every single-axis config on OLMo-1B (10.96) and Gemma (11.88).
+
+### Finding F5 — probes
+
+Dead-block fraction ~0.32–0.35 family-invariant, unmoved by training. Activation SNR lattice
+family-invariant except 8-bit global (OLMo ~18 dB = at threshold; Gemma/SmolLM2 ~25 dB).
+
+### Finding F6 — loss and downstream are different instruments (the Phase-6 surprise)
+
+- **Fixed protocol (block axis):** loss and downstream agree — Gemma Spearman rank correlation
+  1.0 across 7 configs; w32 gains visible in both currencies.
+- **Cross-regime (LR axis): loss actively misleads.** Raising LR improves val loss while
+  destroying accuracy: gemma ternary 1.43→1.37 (3e-4) but 48.4→40.7 pp; smollm2 ternary_w32
+  6.54→1.47 (1e-3) but 55.2→**40.2 pp**; even bf16 smollm2 0.77→0.66 loss but 55.4→49.1 pp.
+  The 20k-pool overfits at high LR: the "LR rescue" of SmolLM2 (see F7) was pool memorization.
+- Benchmark noise floor (4 tasks × 1000, paired): ~±1.5 pp per-seed; loss effects ≥0.1 nats
+  needed to survive.
+
+### Finding F7 — the SmolLM2 "collapse" diagnosed (and reinterpreted)
+
+At lr 1e-4, all quantized smollm2-135m configs flatline at 6.5–11.4 loss by step 500 while
+gemma trains down normally. Hypothesis tests:
+
+| hypothesis | unit | verdict |
+|---|---|---|
+| width | smollm2-360m (hidden 960) | ❌ collapses identically (6.71/6.28) |
+| tied ternary head | `--no-quant-head` | ❌ no change (6.75 vs 6.78) |
+| LR too low | 3e-4 / 1e-3 / 3e-3 | loss ladder 6.78→4.99→3.36→2.94 **but downstream crashes** (54.4→41.4/39.1 pp) → pool overfitting, not recovery |
+| depth (30+ layers) | — | remaining suspect, untested |
+
+**Reinterpretation:** the collapse is a loss-side pathology only — downstream accuracy of the
+"collapsed" ternary checkpoints is within 1 pp of bf16 (54.4 vs 55.4; w32 55.2). MC accuracy
+reads ranking, which survives whatever wrecks absolute calibration. Loss-based calibration
+alone over-detects this failure mode.
+
+### Where MX makes sense (synthesis)
+
+MX-style block scaling is a **low-bit enabling technology**: essential for ≤4-bit activations,
+consistently valuable for ternary weights (~20% of gap, stress-amplified within protocol:
+gain grows from +0.23 nats (ternary) to +0.96 (32:8) as quantization severity rises), and
+dead weight at 8-bit activations. Block size barely matters once adopted (16≈32≈64).
+
+### Open follow-ups
+
+- Depth test: a ~30-layer × wide model (or gemma at reduced depth) to close the SmolLM2
+  loss-plateau mechanism.
+- 7B bench sweep (`bench_eval.py` validated, ~2–3 h): extends the full:8-vs-32:8 null and
+  w32 gains to the deployment scale; both 7B checkpoints already trained.
+- 4-bit × wN interaction (`32:4w32`), Hadamard × block PTQ factorial, regime map
+  (block-vs-full × LR schedule) — per plan §7.
+- val-vs-test gap analysis on the high-LR units to quantify the pool-overfitting mechanism.
+
+---
+
 ## Visualizations
 
 3D activation magnitude surface plots and quantization error surfaces were generated for 5 configs × 3 layer depths = 27 plots:
