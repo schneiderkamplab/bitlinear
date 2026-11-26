@@ -76,3 +76,6 @@ smollm2-135m ternary_only_w32 42 1e-3 --run-id smollm2-135m_ternary_only_w32_lr1
 # ---- gemma LR controls: is w32 x high-LR general or a smollm2 rescue?
 gemma3-270m ternary_only 42 1e-3 --run-id gemma3-270m_ternary_only_lr1e3_seed42
 gemma3-270m ternary_only_w32 42 1e-3 --run-id gemma3-270m_ternary_only_w32_lr1e3_seed42
+
+# ---- bf16 LR control: is smollm2 high LR optimum quantization-specific?
+smollm2-135m bf16 42 1e-3 --run-id smollm2-135m_bf16_lr1e3_seed42
