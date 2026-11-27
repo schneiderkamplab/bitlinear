@@ -79,3 +79,9 @@ gemma3-270m ternary_only_w32 42 1e-3 --run-id gemma3-270m_ternary_only_w32_lr1e3
 
 # ---- bf16 LR control: is smollm2 high LR optimum quantization-specific?
 smollm2-135m bf16 42 1e-3 --run-id smollm2-135m_bf16_lr1e3_seed42
+
+# ---- complete the 8-bit 2x2: w32 weights x {token, block-32} activations
+#      (w32 + vanilla per-token acts was the only missing QAT cell)
+gemma3-270m full:8w32 42
+smollm2-135m full:8w32 42
+olmo2-1b full:8w32 42
