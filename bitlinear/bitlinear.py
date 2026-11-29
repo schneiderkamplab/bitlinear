@@ -68,9 +68,18 @@ def quantize_weights_blockwise(weight, weight_range, measure, eps, block_size, l
     ("dead blocks"); a per-block scale revives them, analogous to how MX
     blocks protect activations from outlier channels.
 
+    block_size: int -> blocks of that size along the last dim (MX convention),
+                or (tile_h, tile_w) -> 2D tiles over (out_features, in_features),
+                where 0/None means "full extent on this axis":
+                  (1, in)  = per-row scales (one per output channel)
+                  (out, 1) = per-column scales (one per input channel)
+
     measure: a Measure instance (e.g. AbsMean()) applied per block.
     Returns: (w_dequant, 1.0) — same shape as `weight`, scale folded in.
     """
+    if isinstance(block_size, (tuple, list)):
+        return quantize_weights_tiled(weight, weight_range, measure, eps,
+                                      tuple(block_size), lambda_)
     *leading, features = weight.shape
     num_blocks = (features + block_size - 1) // block_size
     pad_size = num_blocks * block_size - features
@@ -104,6 +113,83 @@ def quantize_weights_blockwise(weight, weight_range, measure, eps, block_size, l
 
     return w_dequant, 1.0
 
+def quantize_weights_tiled(weight, weight_range, measure, eps, tile, lambda_=1):
+    """
+    2D-tile generalization of block-wise ternary weight quantization.
+
+    tile = (tile_h, tile_w) over (out_features, in_features); 0/None = full
+    extent on that axis. So (1, in) is per-row scaling (one scale per output
+    channel — what int8 kernels call per-channel quantization), (out, 1) is
+    per-column scaling (one scale per input channel), and (32, 32) is a 2D
+    tile. The classic MX convention (blocks along in_features only) is the
+    (1, block) special case handled by quantize_weights_blockwise.
+
+    Same math as the 1D path: per-tile scale = quant_max / measure(tile),
+    rounding STE, scale folded into the returned weights. Padding cells
+    (partial bottom/right tiles) are excluded from the statistic.
+    """
+    rows, cols = weight.shape
+    th = rows if not tile[0] else min(int(tile[0]), rows)
+    tw = cols if not tile[1] else min(int(tile[1]), cols)
+    nb_r = (rows + th - 1) // th
+    pad_r = nb_r * th - rows
+    nb_c = (cols + tw - 1) // tw
+    pad_c = nb_c * tw - cols
+
+    if pad_r > 0 or pad_c > 0:
+        w = F.pad(weight, (0, pad_c, 0, pad_r))
+    else:
+        w = weight
+    w = w.reshape(nb_r, th, nb_c, tw)
+
+    # per-tile statistic over (th, tw), with zero padding excluded so partial
+    # edge tiles are not biased toward zero
+    row_valid = torch.arange(nb_r * th, device=weight.device) < rows
+    col_valid = torch.arange(nb_c * tw, device=weight.device) < cols
+    mask = (row_valid.reshape(nb_r, th, 1, 1) &
+            col_valid.reshape(1, 1, nb_c, tw)).to(weight.dtype)
+    aw = w.detach().abs() * mask
+    if isinstance(measure, AbsMean):
+        m = aw.sum(dim=(1, 3), keepdim=True) / mask.sum(dim=(1, 3), keepdim=True).clamp(min=1)
+    else:  # AbsMax and friends: padding zeros never raise the max
+        m = aw.amax(dim=(1, 3), keepdim=True)
+    # shape (nb_r, 1, nb_c, 1)
+
+    quant_max = max(abs(weight_range[0]), abs(weight_range[1]))
+    w_scale = quant_max / m.clamp(min=eps)
+
+    w_scaled = w * w_scale
+    w_quant = round_clamp(w_scaled, weight_range, lambda_)
+
+    w_dequant = w_quant / w_scale
+    w_dequant = w_dequant.reshape(nb_r * th, nb_c * tw)
+    if pad_r > 0 or pad_c > 0:
+        w_dequant = w_dequant[:rows, :cols]
+
+    return w_dequant, 1.0
+
+def quantize_weights_residual(weight, weight_range, measure, eps, block_size, lambda_=1):
+    """
+    Per-block residual ternary: alphabet enrichment at fixed partition geometry.
+
+    First pass = standard block-wise ternary (AbsMean scale per block).
+    Second pass = block-wise ternary of the rounding residual R = W - W1,
+    with its own per-block scale (same measure on R). Output W1 + W2 carries
+    up to 9 effective levels per block (the sum of two ternary alphabets,
+    {-(s1+s2) ... +(s1+s2)}) and two scales of side information per block.
+    Both scales fold into the weights: runtime-free, no extra online
+    ops, no extra memory traffic at inference.
+
+    Gradient flows through both passes (each is an STE identity), so QAT
+    trains the residual scale jointly with the weights.
+    """
+    w1, _ = quantize_weights_blockwise(weight, weight_range, measure, eps,
+                                       block_size, lambda_)
+    r = weight - w1
+    w2, _ = quantize_weights_blockwise(r, weight_range, measure, eps,
+                                       block_size, lambda_)
+    return w1 + w2, 1.0
+
 def scale(input, range, measure, keepdim, eps):
     return max(abs(k) for k in range) / measure(input.detach(), keepdim=keepdim).clamp_(min=eps)
 
@@ -135,9 +221,13 @@ class BitLinear(nn.Linear):
             strategy="round_clamp",
             norm="LayerNorm",
             lambda_=1.0,
-            mx=False, # use mixed precision (fp8) for activation quantization in online manner 
+            mx=False, # use mixed precision (fp8) for activation quantization in online manner
             mx_block_size=32,
-            weight_block_size=None, # block-wise ternary weight quantization (None = per-tensor scale)
+            weight_block_size=None, # block-wise ternary weight quantization (None = per-tensor scale);
+                                    # int = blocks along in_features, "row"/"col" = per-row/per-column
+                                    # scales, (h, w) = 2D tiles
+            weight_residual=False,  # per-block residual ternary: second ternary pass on the rounding
+                                    # residual (alphabet enrichment, still runtime-free)
         ):
         super(BitLinear, self).__init__(
             in_features=in_features,
@@ -158,6 +248,7 @@ class BitLinear(nn.Linear):
         self.mx = mx
         self.mx_block_size = mx_block_size
         self.weight_block_size = weight_block_size
+        self.weight_residual = weight_residual
         self.mx_activation_range = mx_activation_range if isinstance(mx_activation_range, Sequence) else range_from_bits(mx_activation_range)
 
     def __repr__(self):
@@ -180,9 +271,15 @@ class BitLinear(nn.Linear):
         if self.weight_measure is None:
             w_scale, w_quant = 1, self.weight
         elif self.weight_block_size:
-            w_quant, w_scale = quantize_weights_blockwise(
+            wbs = self.weight_block_size
+            if wbs == "row":
+                wbs = (1, self.in_features)      # one scale per output channel
+            elif wbs == "col":
+                wbs = (self.out_features, 1)     # one scale per input channel
+            wfn = quantize_weights_residual if self.weight_residual else quantize_weights_blockwise
+            w_quant, w_scale = wfn(
                 self.weight, self.weight_range, self.weight_measure,
-                self.eps, self.weight_block_size, self.lambda_
+                self.eps, wbs, self.lambda_
             )
         else:
             w_scale = scale(self.weight, self.weight_range, self.weight_measure, False, self.eps)
