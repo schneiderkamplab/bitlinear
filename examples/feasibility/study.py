@@ -1,17 +1,34 @@
 #!/usr/bin/env python3
 """
-Feasibility study: BitLinear MX block-size sweep on OLMo with Dolci.
+Feasibility study (unit mode): BitLinear MX on OLMo with Dolci — resumable.
 
-Loads a HuggingFace OLMo model, replaces all nn.Linear layers with BitLinear
-in MX mode (per-block activation quantization with ternary weights), then
-fine-tunes on the Dolci tool-use dataset. Sweeps over activation block sizes
-and MX activation bit-widths to measure which configuration gives the best
-trade-off between quantization granularity and downstream performance.
+Runs ONE (config, seed) unit per invocation. Designed to be driven by a
+runner script that walks a queue; every unit is idempotent and resumable:
+
+  - Frozen data splits: splits/seed42.json (train/val/test index lists into
+    the tokenized pool, stream order, no shuffle).
+  - Tokenized pool cached to disk so every unit starts fast.
+  - Mid-run resume checkpoints every --resume-every steps to
+    resume/<run_id>/state.pt (model + optimizer + scheduler + RNG + step).
+    Rotated in place (atomic tmp+rename); deleted after the final save.
+  - Final checkpoint saved to checkpoints/<run_id>/ (HF save_pretrained,
+    bf16 safetensors + tokenizer) — eval-ready.
+  - Unit results written atomically to results/<run_id>.json.
+    A unit is DONE iff that file exists.
+  - Train / val / test losses + per-depth (early/mid/late) activation
+    quantization SNR recorded per unit.
+
+Split layout (Dolci-Instruct-SFT stream order, data-seed 42):
+  train = pool[0:20000]  val = pool[20000:24000]  test = pool[24000:28000]
+(val == the old "eval" split of the pre-checkpoint runs, so their bf16 loss
+numbers stay comparable.)
 
 Usage:
-    python study.py --model /path/to/olmo_2_7b --data /path/to/dolci/data --epochs 1
-    python study.py --model /path/to/olmo_2_1b --data /path/to/dolci/data --epochs 1 --max-samples 500
-    python study.py --smoke   # quick 1B smoke test with tiny sample
+    python study.py --hf-dataset allenai/Dolci-Instruct-SFT \
+        --model /work/dfm/brainsurgery/models/olmo3_1025_7b \
+        --configs 32:8 --seed 42 ...
+    python study.py --smoke-7b     # quick 7B smoke test (tiny budget)
+    python study.py --smoke        # quick 1B smoke test (tiny budget)
 """
 
 from __future__ import annotations
@@ -21,6 +38,8 @@ import json
 import math
 import os
 import random
+import re
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -28,13 +47,13 @@ from pathlib import Path
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from torch.utils.data import Dataset, DataLoader
+from torch.utils.data import DataLoader, Dataset
 from tqdm import tqdm
 
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from bitlinear import BitLinear, replace_modules
-from bitlinear.bitlinear import round_clamp_blockwise
+from bitlinear.bitlinear import range_from_bits, round_clamp_blockwise
 
 try:
     import wandb
@@ -63,6 +82,28 @@ def set_seed(seed):
     torch.cuda.manual_seed_all(seed)
 
 
+def atomic_write_json(path, obj):
+    """Write JSON atomically: tmp file + fsync + rename."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with open(tmp, "w") as f:
+        json.dump(obj, f, indent=2)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+
+def atomic_append_ledger(ledger_file, event):
+    """Append one JSON line to the append-only ledger."""
+    if not ledger_file:
+        return
+    entry = {"ts": time.time(), "ts_h": time.strftime("%Y-%m-%d %H:%M:%S"), **event}
+    Path(ledger_file).parent.mkdir(parents=True, exist_ok=True)
+    with open(ledger_file, "a") as f:
+        f.write(json.dumps(entry) + "\n")
+
+
 def make_cosine_schedule(optimizer, warmup_steps, total_steps):
     def lr_lambda(step):
         if step < warmup_steps:
@@ -81,6 +122,47 @@ OLMO_CHAT_TEMPLATE = (
     "{{ '<|im_start|>assistant\n' }}"
     "{% endif %}"
 )
+
+
+def tokenize_messages(messages, tokenizer, max_seq_len):
+    """Shared tokenization logic for both local and HF Dolci data."""
+    prompt_msgs = []
+    target_text = None
+    for msg in messages:
+        role = msg.get("role", "user")
+        content = msg.get("content", "") or ""
+        tool_calls = msg.get("tool_calls")
+        if role == "assistant" and (content.strip() or tool_calls):
+            if tool_calls:
+                content = json.dumps(tool_calls, ensure_ascii=False)
+            target_text = content
+            break
+        prompt_msgs.append({"role": role, "content": content})
+
+    if not target_text or len(prompt_msgs) < 2:
+        return None
+
+    prompt_text = tokenizer.apply_chat_template(
+        prompt_msgs,
+        tokenize=False,
+        add_generation_prompt=True,
+    )
+    full_text = prompt_text + target_text + tokenizer.eos_token
+
+    prompt_ids = tokenizer.encode(prompt_text, add_special_tokens=False)
+    full_ids = tokenizer.encode(full_text, add_special_tokens=False)
+
+    if len(full_ids) > max_seq_len:
+        full_ids = full_ids[:max_seq_len]
+
+    if len(full_ids) <= len(prompt_ids):
+        return None
+
+    labels = full_ids.copy()
+    for i in range(min(len(prompt_ids), len(labels))):
+        labels[i] = -100
+
+    return {"input_ids": full_ids, "labels": labels}
 
 
 class DolciDataset(Dataset):
@@ -127,47 +209,6 @@ class DolciDataset(Dataset):
         return self.examples[idx]
 
 
-def tokenize_messages(messages, tokenizer, max_seq_len):
-    """Shared tokenization logic for both local and HF Dolci data."""
-    prompt_msgs = []
-    target_text = None
-    for msg in messages:
-        role = msg.get("role", "user")
-        content = msg.get("content", "") or ""
-        tool_calls = msg.get("tool_calls")
-        if role == "assistant" and (content.strip() or tool_calls):
-            if tool_calls:
-                content = json.dumps(tool_calls, ensure_ascii=False)
-            target_text = content
-            break
-        prompt_msgs.append({"role": role, "content": content})
-
-    if not target_text or len(prompt_msgs) < 2:
-        return None
-
-    prompt_text = tokenizer.apply_chat_template(
-        prompt_msgs,
-        tokenize=False,
-        add_generation_prompt=True,
-    )
-    full_text = prompt_text + target_text + tokenizer.eos_token
-
-    prompt_ids = tokenizer.encode(prompt_text, add_special_tokens=False)
-    full_ids = tokenizer.encode(full_text, add_special_tokens=False)
-
-    if len(full_ids) > max_seq_len:
-        full_ids = full_ids[:max_seq_len]
-
-    if len(full_ids) <= len(prompt_ids):
-        return None
-
-    labels = full_ids.copy()
-    for i in range(min(len(prompt_ids), len(labels))):
-        labels[i] = -100
-
-    return {"input_ids": full_ids, "labels": labels}
-
-
 class DolciHFDataset(Dataset):
     """Load Dolci from HuggingFace datasets allenai/Dolci-Instruct-SFT."""
     def __init__(self, hf_dataset_id, tokenizer, max_seq_len=2048, max_samples=None, split="train"):
@@ -201,6 +242,18 @@ class DolciHFDataset(Dataset):
         return self.examples[idx]
 
 
+class PoolDataset(Dataset):
+    """A dataset view over a cached list of tokenized examples."""
+    def __init__(self, examples, indices=None):
+        self.examples = examples
+        self.indices = indices  # None => identity view
+    def __len__(self):
+        return len(self.indices) if self.indices is not None else len(self.examples)
+    def __getitem__(self, idx):
+        real = idx if self.indices is None else self.indices[idx]
+        return self.examples[real]
+
+
 def collate_fn(batch, pad_token_id):
     max_len = max(len(b["input_ids"]) for b in batch)
     input_ids = []
@@ -220,14 +273,87 @@ def collate_fn(batch, pad_token_id):
     }
 
 
+def build_or_load_pool(hf_dataset, data_dir, tokenizer, max_seq_len, n_pool, pool_cache):
+    """Tokenized Dolci pool, cached to disk so every unit starts fast."""
+    if pool_cache and Path(pool_cache).exists():
+        print(f"  Loading tokenized pool cache {pool_cache} ...")
+        obj = torch.load(pool_cache, weights_only=False)
+        if obj.get("n", 0) == len(obj["examples"]) and len(obj["examples"]) >= n_pool \
+                and obj.get("max_seq_len") == max_seq_len:
+            print(f"  Pool cache OK: {len(obj['examples'])} examples")
+            return obj["examples"]
+        print(f"  Pool cache stale/mismatched — rebuilding")
+
+    if hf_dataset:
+        ds = DolciHFDataset(hf_dataset, tokenizer, max_seq_len, n_pool)
+    else:
+        ds = DolciDataset(data_dir, tokenizer, max_seq_len, n_pool)
+    examples = ds.examples
+
+    if len(examples) < n_pool:
+        raise RuntimeError(
+            f"Pool too small: got {len(examples)} examples, need {n_pool} "
+            f"(train+val+test). Increase the pool or reduce split sizes.")
+
+    if pool_cache:
+        Path(pool_cache).parent.mkdir(parents=True, exist_ok=True)
+        tmp = str(pool_cache) + ".tmp"
+        torch.save({"examples": examples, "n": len(examples), "max_seq_len": max_seq_len}, tmp)
+        os.replace(tmp, pool_cache)
+        print(f"  Saved pool cache to {pool_cache}")
+    return examples
+
+
+def load_or_make_splits(splits_file, n_pool, n_train, n_val, n_test, seed, metadata):
+    """Frozen train/val/test index lists: stream-order slices, no shuffle.
+
+    val == the old pre-checkpoint runs' eval split (positions n_train:n_train+n_val).
+    """
+    if splits_file and Path(splits_file).exists():
+        obj = json.load(open(splits_file))
+        if len(obj["train"]) + len(obj["val"]) + len(obj["test"]) > n_pool:
+            raise RuntimeError(
+                f"Splits file {splits_file} references pool of "
+                f"{len(obj['train'])+len(obj['val'])+len(obj['test'])} > {n_pool} — "
+                f"pool/splits mismatch. Delete the splits file to rebuild.")
+        print(f"  Using frozen splits {splits_file}: "
+              f"train={len(obj['train'])} val={len(obj['val'])} test={len(obj['test'])}")
+        return obj["train"], obj["val"], obj["test"]
+
+    train = list(range(n_train))
+    val = list(range(n_train, n_train + n_val))
+    test = list(range(n_train + n_val, n_train + n_val + n_test))
+    if n_train + n_val + n_test > n_pool:
+        raise RuntimeError(f"Splits need {n_train+n_val+n_test} > pool {n_pool}")
+    obj = {"seed": seed, "n_pool": n_pool, "order": "stream-order slices (no shuffle)",
+           "train": train, "val": val, "test": test, **metadata}
+    if splits_file:
+        atomic_write_json(splits_file, obj)
+        print(f"  Froze splits to {splits_file}: train={n_train} val={n_val} test={n_test}")
+    return train, val, test
+
+
 def measure_quant_error(model, data_loader, device, n_batches=5):
     """Measure activation quantization error (MSE + SNR) across BitLinear layers.
 
     Uses the exact same round_clamp_blockwise and norm from bitlinear.py,
     replaying the real quantization path on a few batches of real data.
+    Returns global averages plus a per-depth (early/mid/late thirds) breakdown.
     """
     hooks = []
     accumulators = {}
+
+    bl_modules = [(name, m) for name, m in model.named_modules() if isinstance(m, BitLinear)]
+    n_bl = len(bl_modules)
+
+    def depth_bucket(index):
+        if n_bl == 0:
+            return "none"
+        if index < n_bl / 3:
+            return "early"
+        if index < 2 * n_bl / 3:
+            return "mid"
+        return "late"
 
     def make_hook(module, name):
         def hook_fn(mod, inp, out):
@@ -244,16 +370,20 @@ def measure_quant_error(model, data_loader, device, n_batches=5):
                 signal_power = x_norm.float().pow(2).sum()
                 noise_power = (x_norm.float() - x_quant.float()).pow(2).sum()
                 snr_db = 10 * torch.log10(signal_power / noise_power.clamp(min=1e-12))
-            accumulators[name]["mse_sum"] += mse.item()
-            accumulators[name]["snr_sum"] += snr_db.item()
-            accumulators[name]["count"] += 1
+            for key in [name, f"__depth__{depth_bucket(accumulators[name]['depth_index'])}"]:
+                accumulators[key]["mse_sum"] += mse.item()
+                accumulators[key]["snr_sum"] += snr_db.item()
+                accumulators[key]["count"] += 1
         return hook_fn
 
-    for name, module in model.named_modules():
-        if isinstance(module, BitLinear):
-            accumulators[name] = {"mse_sum": 0.0, "snr_sum": 0.0, "count": 0}
-            h = module.register_forward_hook(make_hook(module, name))
-            hooks.append(h)
+    depth_indices = {}
+    for i, (name, module) in enumerate(bl_modules):
+        accumulators[name] = {"mse_sum": 0.0, "snr_sum": 0.0, "count": 0, "depth_index": i}
+        depth_indices[i] = depth_bucket(i)
+        for bucket in ("early", "mid", "late"):
+            accumulators.setdefault(f"__depth__{bucket}", {"mse_sum": 0.0, "snr_sum": 0.0, "count": 0})
+        h = module.register_forward_hook(make_hook(module, name))
+        hooks.append(h)
 
     model.eval()
     with torch.no_grad():
@@ -266,69 +396,89 @@ def measure_quant_error(model, data_loader, device, n_batches=5):
     for h in hooks:
         h.remove()
 
-    total_mse = sum(a["mse_sum"] for a in accumulators.values())
-    total_snr = sum(a["snr_sum"] for a in accumulators.values())
-    total_count = sum(a["count"] for a in accumulators.values())
+    def agg(acc):
+        if acc["count"] == 0:
+            return float("nan"), float("nan")
+        return acc["mse_sum"] / acc["count"], acc["snr_sum"] / acc["count"]
 
-    if total_count == 0:
-        return {"act_mse": float("nan"), "act_snr_db": float("nan")}
+    # global average: pool all layer entries
+    layer_keys = [k for k in accumulators if not k.startswith("__depth__")]
+    tot_mse = sum(accumulators[k]["mse_sum"] for k in layer_keys)
+    tot_snr = sum(accumulators[k]["snr_sum"] for k in layer_keys)
+    tot_cnt = sum(accumulators[k]["count"] for k in layer_keys)
+    if tot_cnt:
+        g_mse, g_snr = tot_mse / tot_cnt, tot_snr / tot_cnt
+
+    by_depth = {}
+    for bucket in ("early", "mid", "late"):
+        m, s = agg(accumulators[f"__depth__{bucket}"])
+        by_depth[bucket] = {"mse": m, "snr_db": s}
+
+    if tot_cnt == 0:
+        return {"act_mse": float("nan"), "act_snr_db": float("nan"),
+                "act_mse_by_depth": {}, "act_snr_db_by_depth": {}}
 
     return {
-        "act_mse": total_mse / total_count,
-        "act_snr_db": total_snr / total_count,
+        "act_mse": g_mse,
+        "act_snr_db": g_snr,
+        "act_mse_by_depth": {k: v["mse"] for k, v in by_depth.items()},
+        "act_snr_db_by_depth": {k: v["snr_db"] for k, v in by_depth.items()},
     }
 
 
-def fmt_val(val, fmt, done=True):
-    if not done:
-        return "--"
-    return fmt.format(val) if val == val else "--"
+def git_commit():
+    try:
+        import subprocess
+        root = Path(__file__).resolve().parent.parent
+        out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=root,
+                             capture_output=True, text=True, timeout=10)
+        if out.returncode == 0:
+            return out.stdout.strip()
+    except Exception:
+        pass
+    return None
 
 
-def build_overview(all_configs, all_results, current_idx=None, live_status=None):
-    n_done = len(all_results)
-    n_total = len(all_configs)
-    lines = []
-    status_line = f"  EXPERIMENT OVERVIEW  ({n_done}/{n_total} complete)"
-    if current_idx is not None and current_idx < n_total:
-        status_line += f"  — running: {all_configs[current_idx]}"
-        if live_status:
-            status_line += f"  |  {live_status}"
-
-    lines.append(f"{'='*120}")
-    lines.append(status_line)
-    lines.append(f"{'='*120}")
-    lines.append(f"{'#':>3}  {'Config':<24} {'Status':<10} {'Eval Loss':>10} {'Train Loss':>11} {'ms/step':>8} {'Peak GB':>8} {'Wall Time':>10} {'Act MSE':>10} {'Act SNR':>9}")
-    lines.append(f"{'-'*120}")
-
-    for i, config in enumerate(all_configs):
-        if i < len(all_results):
-            r = all_results[i]
-            status = "done"
-            lines.append(f"{i+1:>3}  {config:<24} {status:<10} {r['eval_loss']:>10.4f} {r['train_loss']:>11.4f} {r['ms_per_step']:>8.1f} {r['peak_mem_gb']:>8.2f} {r['total_wall_time_s']:>9.1f}s {r['act_mse_post']:>10.6f} {r['act_snr_db_post']:>8.2f}")
-        elif i == current_idx:
-            ls = live_status or "running"
-            lines.append(f"{i+1:>3}  {config:<24} {ls:<10} {'--':>10} {'--':>11} {'--':>8} {'--':>8} {'--':>10} {'--':>10} {'--':>9}")
-        else:
-            lines.append(f"{i+1:>3}  {config:<24} {'pending':<10} {'--':>10} {'--':>11} {'--':>8} {'--':>8} {'--':>10} {'--':>10} {'--':>9}")
-
-    lines.append(f"{'='*120}")
-    return "\n".join(lines)
+def sha256_of(path):
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
-def print_overview(all_configs, all_results, current_idx=None, live_status=None, overview_file=None):
-    text = build_overview(all_configs, all_results, current_idx, live_status)
-    print(f"\n{text}\n")
-    if overview_file:
-        with open(overview_file, "w") as f:
-            f.write(text + "\n")
+def collect_provenance(args):
+    """Environment + protocol provenance, recorded in every results JSON."""
+    prov = {
+        "git_commit": git_commit(),
+        "torch": torch.__version__,
+        "transformers": __import__("transformers").__version__,
+        "bitsandbytes": __import__("bitsandbytes").__version__ if BNB_AVAILABLE else None,
+        "cuda_device": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
+        "model_path": args.model,
+        "hf_dataset": args.hf_dataset or args.data,
+        "max_seq_len": args.max_seq_len,
+        "splits_file": args.splits_file,
+        "splits_sha256": sha256_of(args.splits_file) if args.splits_file and Path(args.splits_file).exists() else None,
+        "seed": args.seed,
+        "lr_schedule": args.lr_schedule,
+        "optimizer": args.optimizer,
+        "loss_definition": "token-weighted mean cross-entropy over non-masked label tokens",
+        "test_protocol": "single final evaluation on the held-out test split, on the saved checkpoint",
+        "val_probe_samples": args.val_probe_samples,
+        "recorded_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+    }
+    return prov
 
 
-def write_live_status(status_file, config_name, step, total_steps, loss, ms_per_step, elapsed_s, phase="train"):
+def write_live_status(status_file, run_id, config_name, step, total_steps, loss,
+                      ms_per_step, elapsed_s, phase="train"):
     if not status_file:
         return
     with open(status_file, "w") as f:
         f.write(json.dumps({
+            "run_id": run_id,
             "config": config_name,
             "phase": phase,
             "step": step,
@@ -336,55 +486,239 @@ def write_live_status(status_file, config_name, step, total_steps, loss, ms_per_
             "loss": loss,
             "ms_per_step": ms_per_step,
             "elapsed_s": elapsed_s,
+            "ts_epoch": time.time(),
             "timestamp": time.strftime("%H:%M:%S"),
         }))
 
 
-class _SimpleSubset(Dataset):
-    """Lightweight subset view over a pre-loaded dataset."""
-    def __init__(self, base, indices):
-        self.base = base
-        self.indices = indices
-    def __len__(self):
-        return len(self.indices)
-    def __getitem__(self, idx):
-        return self.base[self.indices[idx]]
+def apply_mixed_overrides(model, mix_blocks, mix_bits, hidden_size):
+    """Per-depth (first half vs second half) override of block size / bits.
+
+    BitLinear layers are ordered by depth; the first half is 'early'.
+    Pattern from examples/cifar100/train.py (MIXED_CONFIGS).
+    """
+    mods = [m for m in model.modules() if isinstance(m, BitLinear)]
+    half = (len(mods) + 1) // 2
+    for i, m in enumerate(mods):
+        if i >= half:
+            if mix_blocks is not None:
+                b2 = mix_blocks[1]
+                m.mx_block_size = hidden_size if b2 == "full" else int(b2)
+            if mix_bits is not None:
+                m.mx_activation_range = range_from_bits(int(mix_bits[1]))
+    n_overridden = len(mods) - half
+    parts = []
+    if mix_blocks is not None:
+        parts.append(f"block {mix_blocks[0]}->{mix_blocks[1]}")
+    if mix_bits is not None:
+        parts.append(f"bits {mix_bits[0]}->{mix_bits[1]}")
+    print(f"  Mixed config: {' & '.join(parts)} — {half} early / {n_overridden} late layers overridden")
+
+
+def parse_config_token(token):
+    """Parse a config token into a spec dict.
+
+    Supported: 'bf16', 'ternary_only', 'block:bits' (e.g. '32:8', 'full:8'),
+    mixed bits '32:8-4', mixed blocks '16-64:8', '16-full:4'.
+    Optional weight-partition suffix:
+      'wN'      blocks of N along in_features (e.g. 'ternary_only_w32', '32:8w32')
+      'wrow'    per-row scales (one scale per output channel)
+      'wcol'    per-column scales (one scale per input channel)
+      'wHxW'    2D tiles (e.g. 'w32x32')
+      'wrN'     per-block residual ternary, 2 passes (second ternary pass on
+                the rounding residual; alphabet enrichment, runtime-free)
+      'wrNpK'   residual ternary with K passes (up to 3^K levels)
+      'intN'    uniform int-N weights control, AbsMax scale (e.g. 'int4')
+      'intNwM'  int-N weights with blocks of M (e.g. 'int4w32' vs 'wr32')
+    """
+    weight_block = None
+    weight_residual = False
+    suffix = ""
+    base = token
+    m = re.search(r"w(row|col|r(\d+)(?:p(\d+))?|(\d+(?:x\d+)?))$", token)
+    if m:
+        prefix = token[:m.start()].rstrip("_")
+        if ":" in prefix or prefix == "ternary_only" or re.fullmatch(r"int\d+", prefix):
+            base = prefix
+            if m.group(1) == "row":
+                weight_block, suffix = "row", "wrow"
+            elif m.group(1) == "col":
+                weight_block, suffix = "col", "wcol"
+            elif m.group(2):
+                weight_block = int(m.group(2))
+                passes = int(m.group(3)) if m.group(3) else 2
+                weight_residual = passes
+                suffix = f"wr{m.group(2)}" + (f"p{m.group(3)}" if m.group(3) else "")
+            else:
+                parts = m.group(4).split("x")
+                weight_block = (int(parts[0]), int(parts[1])) if len(parts) == 2 else int(parts[0])
+                suffix = f"w{m.group(4)}"
+    if base == "bf16":
+        if weight_block:
+            raise ValueError("bf16 has no weight quantization; wN suffix not applicable")
+        return {"name": "bf16", "no_quant": True, "no_act_quant": False,
+                "block_size": None, "bits": None, "mix_blocks": None, "mix_bits": None,
+                "weight_block": None, "weight_residual": False}
+    if base == "ternary_only":
+        return {"name": "ternary_only" + (f"_{suffix}" if suffix else ""),
+                "no_quant": False, "no_act_quant": True,
+                "block_size": None, "bits": None, "mix_blocks": None, "mix_bits": None,
+                "weight_block": weight_block, "weight_residual": weight_residual}
+    m_int = re.fullmatch(r"int(\d+)", base)
+    if m_int:
+        # uniform int-N weights control (AbsMax scale per block/partition),
+        # no activation quantization — the bits-matched opponent for the
+        # residual-ternary alphabet (e.g. 'int4w32' vs 'ternary_only_wr32')
+        return {"name": f"int{m_int.group(1)}" + (f"_{suffix}" if suffix else ""),
+                "no_quant": False, "no_act_quant": True,
+                "block_size": None, "bits": None, "mix_blocks": None, "mix_bits": None,
+                "weight_block": weight_block, "weight_residual": weight_residual,
+                "weight_int": int(m_int.group(1))}
+    if ":" not in base:
+        raise ValueError(f"unknown config token {token!r}")
+    block_part, bits_part = base.split(":", 1)
+
+    mix_bits = None
+    if "-" in bits_part:
+        b1, b2 = bits_part.split("-", 1)
+        mix_bits = (int(b1), int(b2))
+        bits = mix_bits[0]
+    else:
+        bits = int(bits_part)
+
+    mix_blocks = None
+    if "-" in block_part:
+        p1, p2 = block_part.split("-", 1)
+        b1 = p1 if p1 == "full" else int(p1)
+        b2 = p2 if p2 == "full" else int(p2)
+        mix_blocks = (b1, b2)
+        block = b1
+    else:
+        block = block_part if block_part == "full" else int(block_part)
+
+    suffix = f"_{suffix}" if suffix else ""
+    return {"name": f"block={block_part}_bits={bits_part}{suffix}", "no_quant": False,
+            "no_act_quant": False, "block_size": block, "bits": bits,
+            "mix_blocks": mix_blocks, "mix_bits": mix_bits,
+            "weight_block": weight_block, "weight_residual": weight_residual}
+
+
+def save_resume_state(resume_dir, model, optimizer, scheduler, step, total_steps, extra=None):
+    """Atomically save full mid-run state (rotates: single state.pt)."""
+    resume_dir = Path(resume_dir)
+    resume_dir.mkdir(parents=True, exist_ok=True)
+    tmp = resume_dir / "state.pt.tmp"
+    final = resume_dir / "state.pt"
+    state = {
+        "step": step,
+        "total_steps": total_steps,
+        "model": model.state_dict(),
+        "optimizer": optimizer.state_dict(),
+        "scheduler": scheduler.state_dict() if scheduler is not None else None,
+        "rng_torch": torch.get_rng_state(),
+        "rng_cuda": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None,
+        "rng_python": random.getstate(),
+        "rng_numpy": np.random.get_state() if NP_AVAILABLE else None,
+        "extra": extra or {},
+        "saved_at": time.time(),
+    }
+    torch.save(state, tmp)
+    os.replace(tmp, final)
+
+
+def load_resume_state(resume_dir, model, optimizer, scheduler, device):
+    """Returns (step, extra). extra carries loss bookkeeping across restarts."""
+    final = Path(resume_dir) / "state.pt"
+    if not final.exists():
+        return 0, {}
+    print(f"  Resuming from {final} ...")
+    state = torch.load(final, map_location=device, weights_only=False)
+    model.load_state_dict(state["model"])
+    optimizer.load_state_dict(state["optimizer"])
+    if scheduler is not None and state["scheduler"] is not None:
+        scheduler.load_state_dict(state["scheduler"])
+    torch.set_rng_state(state["rng_torch"].cpu())
+    if state["rng_cuda"] is not None and torch.cuda.is_available():
+        torch.cuda.set_rng_state_all([s.cpu() for s in state["rng_cuda"]])
+    random.setstate(state["rng_python"])
+    if state["rng_numpy"] is not None and NP_AVAILABLE:
+        np.random.set_state(state["rng_numpy"])
+    step = state["step"]
+    print(f"  Resumed at step {step} (saved {time.strftime('%H:%M:%S', time.localtime(state['saved_at']))})")
+    return step, state.get("extra") or {}
+
+
+def evaluate_loss(model, loader, device):
+    """Token-weighted mean loss over a loader."""
+    model.eval()
+    total = 0.0
+    total_tokens = 0
+    with torch.no_grad():
+        for batch in loader:
+            batch = {k: v.to(device) for k, v in batch.items()}
+            outputs = model(**batch)
+            n_tokens = (batch["labels"] != -100).sum().item()
+            total += outputs.loss.item() * n_tokens
+            total_tokens += n_tokens
+    model.train()
+    return total / max(total_tokens, 1)
+
+
+def layer_quant_map(model):
+    """Per-layer quantization configuration (for reproducibility of mixed configs).
+
+    bits is recovered from the activation range: (a, b) with b = 2^(k-1) - 1 -> k bits.
+    """
+    m = {}
+    for name, mod in model.named_modules():
+        if isinstance(mod, BitLinear):
+            hi = mod.mx_activation_range[1]
+            bits = (int(hi) + 1).bit_length() if mod.mx_activation_range is not None else None
+            m[name] = {
+                "block": None if mod.mx_block_size is None else int(mod.mx_block_size),
+                "bits": bits if mod.mx_activation_range is not None else None,
+                "activation_measure": type(mod.activation_measure).__name__ if mod.activation_measure is not None else None,
+                "weight_block": None if mod.weight_block_size is None else (
+                    mod.weight_block_size if isinstance(mod.weight_block_size, str)
+                    else (list(mod.weight_block_size) if isinstance(mod.weight_block_size, (tuple, list))
+                          else int(mod.weight_block_size))),
+            }
+    return m
 
 
 def run_experiment(
     model_path,
     data_dir,
-    block_size,
-    activation_bits,
+    spec,
+    run_id,
+    seed=42,
     epochs=1,
-    max_samples=None,
     max_seq_len=2048,
-    batch_size=2,
-    grad_accum=4,
+    batch_size=1,
+    grad_accum=16,
+    eval_batch_size=8,
     lr=1e-4,
     device="cuda",
     dtype=torch.bfloat16,
-    eval_samples=100,
     wandb_enabled=False,
-    exp_index=None,
-    total_experiments=None,
-    overview_file=None,
-    status_file=None,
-    all_configs=None,
-    all_results=None,
-    hf_dataset=None,
     optimizer_type="adamw",
-    cached_data=None,
-    seed=42,
-    no_quant=False,
-    no_act_quant=False,
-    lr_schedule="flat",
-    config_name_override=None,
+    lr_schedule="cosine",
+    train_ds=None,
+    val_ds=None,
+    test_ds=None,
+    quant_probe_ds=None,
+    resume_dir=None,
+    checkpoint_dir=None,
+    results_file=None,
+    status_file=None,
+    ledger_file=None,
+    resume_every=250,
+    val_probe_samples=1000,
+    provenance=None,
 ):
-    config_name = config_name_override or f"block={block_size}_bits={activation_bits}"
-    exp_label = f"[{exp_index}/{total_experiments}]" if exp_index and total_experiments else ""
+    config_name = spec["name"]
     print(f"\n{'='*60}")
-    print(f"  {exp_label} Experiment: {config_name} (seed={seed})")
+    print(f"  Experiment: {run_id}  ({config_name}, seed={seed})")
     print(f"{'='*60}")
 
     set_seed(seed)
@@ -409,14 +743,20 @@ def run_experiment(
     load_time = time.time() - t0
     print(f"  Model loaded in {load_time:.1f}s (gradient checkpointing ON)")
 
-    num_linear = sum(1 for m in model.modules() if isinstance(m, nn.Linear))
-    print(f"  Found {num_linear} nn.Linear layers")
+    block_size = spec["block_size"]
+    activation_bits = spec["bits"]
+    no_quant = spec["no_quant"]
+    no_act_quant = spec["no_act_quant"]
 
     if no_quant:
         print(f"  Skipping quantization (full-precision bf16 baseline)")
     else:
         mx_block = block_size if block_size != "full" else model.config.hidden_size
-        activation_range = activation_bits if isinstance(activation_bits, tuple) else activation_bits
+        activation_range = activation_bits if isinstance(activation_bits, (tuple, list)) else activation_bits
+        if activation_range is None:
+            # ternary_only: activation_measure is None; BitLinear still requires a
+            # valid range at construction (old study passed 0 the same way)
+            activation_range = 0
 
         replace_kwargs = {
             "mx": True,
@@ -433,75 +773,69 @@ def run_experiment(
             print(f"  Replacing Linears with BitLinear (ternary weights, NO activation quantization)")
         else:
             print(f"  Replacing Linears with BitLinear(mx=True, block_size={mx_block}, bits={activation_range})")
+        if spec.get("weight_block"):
+            replace_kwargs["weight_block_size"] = spec["weight_block"]
+            if spec["weight_block"] == "row":
+                print("  Block-wise ternary WEIGHTS: per-row scales (one per output channel)")
+            elif spec["weight_block"] == "col":
+                print("  Block-wise ternary WEIGHTS: per-column scales (one per input channel)")
+            elif isinstance(spec["weight_block"], tuple):
+                print(f"  Block-wise ternary WEIGHTS: 2D tiles {spec['weight_block'][0]}x{spec['weight_block'][1]}")
+            else:
+                print(f"  Block-wise ternary WEIGHTS: blocks of {spec['weight_block']} along in_features")
+        if spec.get("weight_int"):
+            replace_kwargs["weight_range"] = range_from_bits(spec["weight_int"])
+            replace_kwargs["weight_measure"] = "AbsMax"
+            print(f"  UNIFORM int{spec['weight_int']} WEIGHTS control: AbsMax scale, "
+                  f"{spec['weight_block'] if spec['weight_block'] else 'per-tensor'} partition")
+        if spec.get("weight_residual"):
+            replace_kwargs["weight_residual"] = spec["weight_residual"]
+            _p = spec["weight_residual"] if isinstance(spec["weight_residual"], int) and spec["weight_residual"] > 1 else 2
+            print(f"  RESIDUAL ternary WEIGHTS: {_p} ternary passes on the residual ladder "
+                  f"(blocks of {spec['weight_block']})")
+        orig_head = getattr(model, "lm_head", None)
         replace_modules(model, nn.Linear, BitLinear, replace_kwargs)
+        if spec.get("no_quant_head") and orig_head is not None:
+            model.lm_head = orig_head
+            print("  lm_head restored to bf16 (no_quant_head sanity diagnostic)")
+
+        if spec["mix_blocks"] is not None or spec["mix_bits"] is not None:
+            apply_mixed_overrides(model, spec["mix_blocks"], spec["mix_bits"], model.config.hidden_size)
 
         num_bitlinear = sum(1 for m in model.modules() if isinstance(m, BitLinear))
         print(f"  Replaced with {num_bitlinear} BitLinear layers")
+        quant_map = layer_quant_map(model)
 
     n_params = sum(p.numel() for p in model.parameters())
     n_trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
     print(f"  Parameters: {n_params/1e9:.2f}B total, {n_trainable/1e9:.2f}B trainable")
 
-    if cached_data is not None:
-        train_ds, eval_ds = cached_data
-        print(f"  Using cached data: {len(train_ds)} train, {len(eval_ds) if eval_ds else 0} eval")
-    elif hf_dataset:
-        print(f"  Loading HF dataset {hf_dataset} ...")
-        n_train = max_samples or 2000
-        n_eval = min(eval_samples, n_train // 5) if n_train >= 5 else 0
-        train_ds = DolciHFDataset(hf_dataset, tokenizer, max_seq_len, n_train)
-        if n_eval > 0 and len(train_ds) > n_eval:
-            eval_ds = DolciHFDataset(hf_dataset, tokenizer, max_seq_len, n_train + n_eval)
-            eval_ds.examples = eval_ds.examples[n_train:n_train + n_eval]
-        else:
-            eval_ds = None
-    else:
-        print(f"  Loading Dolci data from {data_dir} ...")
-        n_train = max_samples or 2000
-        n_eval = min(eval_samples, n_train // 5) if n_train >= 5 else 0
-        train_ds = DolciDataset(data_dir, tokenizer, max_seq_len, n_train)
-        if n_eval > 0 and len(train_ds) > n_eval:
-            eval_ds = DolciDataset(data_dir, tokenizer, max_seq_len, n_train + n_eval)
-            eval_ds.examples = eval_ds.examples[n_train:n_train + n_eval]
-        else:
-            eval_ds = None
+    # ------------------------------------------------------------------ data
+    collate = lambda b: collate_fn(b, tokenizer.pad_token_id)
 
-    train_generator = torch.Generator()
-    train_generator.manual_seed(seed)
-
-    train_loader = DataLoader(
-        train_ds,
-        batch_size=batch_size,
-        shuffle=True,
-        generator=train_generator,
-        collate_fn=lambda b: collate_fn(b, tokenizer.pad_token_id),
-        num_workers=0,
-    )
-
-    eval_loader = None
-    if eval_ds is not None:
-        eval_loader = DataLoader(
-            eval_ds,
-            batch_size=batch_size,
-            shuffle=False,
-            collate_fn=lambda b: collate_fn(b, tokenizer.pad_token_id),
-            num_workers=0,
-        )
+    train_loader_len = len(train_ds) // batch_size
+    print(f"  Data: train={len(train_ds)} val={len(val_ds) if val_ds else 0} "
+          f"test={len(test_ds) if test_ds else 0}")
 
     has_bitlinear = any(isinstance(m, BitLinear) for m in model.modules()) and not no_act_quant
     if has_bitlinear:
+        probe_loader = DataLoader(quant_probe_ds, batch_size=batch_size, shuffle=False,
+                                  collate_fn=collate, num_workers=0)
         print(f"  Measuring pre-training quantization error ...")
-        quant_pre = measure_quant_error(model, train_loader, device, n_batches=5)
-        print(f"    act_mse={quant_pre['act_mse']:.6f}  act_snr_db={quant_pre['act_snr_db']:.2f}")
+        quant_pre = measure_quant_error(model, probe_loader, device, n_batches=5)
+        print(f"    act_mse={quant_pre['act_mse']:.6f}  act_snr_db={quant_pre['act_snr_db']:.2f}  "
+              f"snr_by_depth={ {k: round(v, 2) for k, v in quant_pre['act_snr_db_by_depth'].items()} }")
     else:
         print(f"  Skipping quantization error measurement (no activation quantization)")
-        quant_pre = {"act_mse": 0.0, "act_snr_db": 0.0}
+        quant_pre = {"act_mse": 0.0, "act_snr_db": 0.0,
+                     "act_mse_by_depth": {}, "act_snr_db_by_depth": {}}
     if wandb_enabled and has_bitlinear:
         wandb.log({
             f"{config_name}/quant/mse_pre": quant_pre["act_mse"],
             f"{config_name}/quant/snr_db_pre": quant_pre["act_snr_db"],
         })
 
+    # ------------------------------------------------------------- optimizer
     params = [p for p in model.parameters() if p.requires_grad]
     if optimizer_type == "adamw8bit" and BNB_AVAILABLE:
         print(f"  Using 8-bit AdamW (bitsandbytes) for memory efficiency")
@@ -512,7 +846,10 @@ def run_experiment(
     else:
         optimizer = torch.optim.AdamW(params, lr=lr, weight_decay=0.01)
 
-    total_train_steps = epochs * (len(train_loader) // grad_accum)
+    batches_per_epoch = len(train_ds) // batch_size
+    total_train_steps = epochs * (batches_per_epoch // grad_accum)
+    print(f"  Training plan: {epochs} epoch(s), {batches_per_epoch} batches/epoch, "
+          f"batch={batch_size}, grad_accum={grad_accum} -> {total_train_steps} steps")
 
     scheduler = None
     if lr_schedule == "cosine" and total_train_steps > 0:
@@ -520,33 +857,73 @@ def run_experiment(
         scheduler = make_cosine_schedule(optimizer, warmup_steps, total_train_steps)
         print(f"  LR schedule: cosine (warmup={warmup_steps}, total={total_train_steps})")
 
+    start_step, resumed_extra = 0, {}
+    if resume_dir:
+        start_step, resumed_extra = load_resume_state(resume_dir, model, optimizer, scheduler, device)
+        if start_step >= total_train_steps:
+            print(f"  Resume state at/after final step ({start_step}) — skipping training")
+        atomic_append_ledger(ledger_file, {"event": "resume" if start_step else "start",
+                                           "run_id": run_id, "step": start_step})
+
+    # ------------------------------------------------------- data order
+    # Deterministic per-epoch permutation (pure function of seed+epoch), so the
+    # data position at step s is always s*grad_accum batches into the epoch
+    # sequence — no dataloader state needs saving for resume.
+    def epoch_order(epoch):
+        g = torch.Generator()
+        g.manual_seed(seed * 100003 + epoch)
+        return torch.randperm(len(train_ds), generator=g).tolist()
+
+    # ------------------------------------------------------------- train
     model.train()
-    total_steps = 0
-    total_loss = 0.0
-    step_losses = []
+    total_steps = start_step
+    total_loss = resumed_extra.get("total_loss", 0.0)
+    step_losses = resumed_extra.get("step_losses", [])
+    val_curve = resumed_extra.get("val_curve", [])
     step_times = []
 
     if device == "cuda":
         torch.cuda.reset_peak_memory_stats()
 
-    print(f"  Training: {epochs} epoch(s), batch={batch_size}, grad_accum={grad_accum}, lr={lr}, steps={total_train_steps}")
+    val_probe_ds = None
+    if val_ds is not None and val_probe_samples and len(val_ds) > val_probe_samples:
+        val_probe_ds = PoolDataset(val_ds.examples, list(range(val_probe_samples)))
+    elif val_ds is not None:
+        val_probe_ds = val_ds
+
+    def mid_val():
+        if val_probe_ds is None:
+            return None
+        loader = DataLoader(val_probe_ds, batch_size=eval_batch_size, shuffle=False,
+                            collate_fn=collate, num_workers=0)
+        return evaluate_loss(model, loader, device)
+
     train_t0 = time.time()
-    pbar = tqdm(
-        total=total_train_steps,
-        desc=f"  {exp_label} {config_name}",
-        unit="step",
-        leave=True,
-    )
+    pbar = tqdm(total=total_train_steps, initial=start_step,
+                desc=f"  {run_id}", unit="step", leave=True)
+
     for epoch in range(epochs):
+        epoch_start_batch = epoch * batches_per_epoch
+        epoch_end_batch = epoch_start_batch + batches_per_epoch
+        consumed_start = start_step * grad_accum
+        if consumed_start >= epoch_end_batch:
+            continue  # epoch already fully done
+        lo = max(consumed_start, epoch_start_batch) - epoch_start_batch
+
+        order = epoch_order(epoch)[lo:]
+        batch_lists = [order[i:i + batch_size] for i in range(0, len(order), batch_size)]
+        loader = DataLoader(train_ds, batch_sampler=batch_lists, collate_fn=collate, num_workers=0)
+
         optimizer.zero_grad()
-        for batch_idx, batch in enumerate(train_loader):
+        for local_idx, batch in enumerate(loader):
+            global_batch = epoch_start_batch + lo + local_idx
             batch = {k: v.to(device) for k, v in batch.items()}
             outputs = model(**batch)
             loss = outputs.loss / grad_accum
             loss.backward()
             total_loss += loss.item() * grad_accum
 
-            if (batch_idx + 1) % grad_accum == 0:
+            if (global_batch + 1) % grad_accum == 0:
                 step_t0 = time.time()
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
                 optimizer.step()
@@ -568,12 +945,9 @@ def run_experiment(
                 })
                 pbar.update(1)
 
-                if status_file:
-                    write_live_status(status_file, config_name, total_steps, total_train_steps, avg_loss, ms_step, elapsed)
-
-                if all_configs and overview_file:
-                    live = f"step {total_steps}/{total_train_steps} loss={avg_loss:.4f}"
-                    print_overview(all_configs, all_results or [], current_idx=exp_index - 1, live_status=live, overview_file=overview_file)
+                write_live_status(status_file, run_id, config_name, total_steps,
+                                  total_train_steps, avg_loss, ms_step,
+                                  time.time() - exp_t0)
 
                 if wandb_enabled and (total_steps % 5 == 0 or total_steps == 1):
                     wandb.log({
@@ -581,45 +955,92 @@ def run_experiment(
                         f"{config_name}/train/step": total_steps,
                     })
 
-        print(f"  Epoch {epoch+1}/{epochs} done — steps={total_steps} avg_loss={total_loss/max(total_steps*grad_accum,1):.4f}")
+                # ---- periodic resume checkpoint + mid-run val probe
+                if resume_dir and resume_every and total_steps % resume_every == 0 \
+                        and total_steps < total_train_steps:
+                    v = mid_val()
+                    if v is not None:
+                        val_curve.append({"step": total_steps, "loss": v})
+                        print(f"\n  [step {total_steps}] val(probe)={v:.4f}")
+                    save_resume_state(resume_dir, model, optimizer, scheduler,
+                                      total_steps, total_train_steps,
+                                      extra={"val_curve": val_curve,
+                                             "step_losses": step_losses,
+                                             "total_loss": total_loss})
+                    atomic_append_ledger(ledger_file, {"event": "ckpt", "run_id": run_id,
+                                                       "step": total_steps, "val": v})
+                    print(f"  [step {total_steps}] resume state saved")
+
+        print(f"  Epoch {epoch+1}/{epochs} done — steps={total_steps} "
+              f"avg_loss={total_loss/max(total_steps*grad_accum,1):.4f}")
     pbar.close()
+
+    # final resume checkpoint (crash between training end and final save)
+    if resume_dir and start_step < total_steps:
+        save_resume_state(resume_dir, model, optimizer, scheduler, total_steps,
+                          total_train_steps,
+                          extra={"val_curve": val_curve, "step_losses": step_losses,
+                                 "total_loss": total_loss})
+
     train_wall_time = time.time() - train_t0
     ms_per_step = (sum(step_times) / len(step_times) * 1000) if step_times else 0.0
     print(f"  Train wall time: {train_wall_time:.1f}s  ({ms_per_step:.1f} ms/step)")
 
     if has_bitlinear:
         print(f"  Measuring post-training quantization error ...")
-        quant_post = measure_quant_error(model, train_loader, device, n_batches=5)
-        print(f"    act_mse={quant_post['act_mse']:.6f}  act_snr_db={quant_post['act_snr_db']:.2f}")
+        quant_post = measure_quant_error(model, probe_loader, device, n_batches=5)
+        print(f"    act_mse={quant_post['act_mse']:.6f}  act_snr_db={quant_post['act_snr_db']:.2f}  "
+              f"snr_by_depth={ {k: round(v, 2) for k, v in quant_post['act_snr_db_by_depth'].items()} }")
     else:
-        quant_post = {"act_mse": 0.0, "act_snr_db": 0.0}
+        quant_post = {"act_mse": 0.0, "act_snr_db": 0.0,
+                      "act_mse_by_depth": {}, "act_snr_db_by_depth": {}}
     if wandb_enabled and has_bitlinear:
         wandb.log({
             f"{config_name}/quant/mse_post": quant_post["act_mse"],
             f"{config_name}/quant/snr_db_post": quant_post["act_snr_db"],
         })
 
-    eval_loss = float("nan")
-    eval_wall_time = 0.0
-    if eval_loader is not None:
-        model.eval()
-        eval_loss_total = 0.0
-        eval_count = 0
-        eval_t0 = time.time()
-        with torch.no_grad():
-            for batch in eval_loader:
-                batch = {k: v.to(device) for k, v in batch.items()}
-                outputs = model(**batch)
-                eval_loss_total += outputs.loss.item()
-                eval_count += 1
-        eval_wall_time = time.time() - eval_t0
-        eval_loss = eval_loss_total / max(eval_count, 1)
-        print(f"  Eval loss: {eval_loss:.4f}  ({eval_wall_time:.1f}s)")
+    # ------------------------------------------------------------- final evals
+    val_loss = float("nan")
+    if val_ds is not None:
+        write_live_status(status_file, run_id, config_name, total_steps, total_train_steps,
+                          step_losses[-1] if step_losses else 0.0, ms_per_step,
+                          time.time() - exp_t0, phase="val")
+        loader = DataLoader(val_ds, batch_size=eval_batch_size, shuffle=False,
+                            collate_fn=collate, num_workers=0)
+        t0 = time.time()
+        val_loss = evaluate_loss(model, loader, device)
+        print(f"  Val loss (full): {val_loss:.4f}  ({time.time()-t0:.1f}s)")
         if wandb_enabled:
-            wandb.log({
-                f"{config_name}/eval/loss": eval_loss,
-                f"{config_name}/eval/wall_time_s": eval_wall_time,
-            })
+            wandb.log({f"{config_name}/val/loss": val_loss})
+
+    test_loss = float("nan")
+    if test_ds is not None:
+        write_live_status(status_file, run_id, config_name, total_steps, total_train_steps,
+                          step_losses[-1] if step_losses else 0.0, ms_per_step,
+                          time.time() - exp_t0, phase="test")
+        loader = DataLoader(test_ds, batch_size=eval_batch_size, shuffle=False,
+                            collate_fn=collate, num_workers=0)
+        t0 = time.time()
+        test_loss = evaluate_loss(model, loader, device)
+        print(f"  Test loss (held-out): {test_loss:.4f}  ({time.time()-t0:.1f}s)")
+        if wandb_enabled:
+            wandb.log({f"{config_name}/test/loss": test_loss})
+
+    # ------------------------------------------------------------- checkpoint
+    ckpt_path = None
+    if checkpoint_dir:
+        write_live_status(status_file, run_id, config_name, total_steps, total_train_steps,
+                          step_losses[-1] if step_losses else 0.0, ms_per_step,
+                          time.time() - exp_t0, phase="save_ckpt")
+        ckpt_path = Path(checkpoint_dir) / run_id
+        ckpt_path.parent.mkdir(parents=True, exist_ok=True)
+        t0 = time.time()
+        model.save_pretrained(ckpt_path, safe_serialization=True)
+        tokenizer.save_pretrained(ckpt_path)
+        print(f"  Checkpoint saved to {ckpt_path}  ({time.time()-t0:.1f}s)")
+        atomic_append_ledger(ledger_file, {"event": "ckpt_final", "run_id": run_id,
+                                           "path": str(ckpt_path)})
 
     peak_mem_gb = 0.0
     if device == "cuda":
@@ -641,330 +1062,261 @@ def run_experiment(
     del model
     torch.cuda.empty_cache()
 
+    # resume dir no longer needed once the final checkpoint exists
+    if resume_dir and Path(resume_dir).exists():
+        shutil.rmtree(resume_dir, ignore_errors=True)
+        print(f"  Removed resume dir {resume_dir}")
+
+    train_loss_avg = total_loss / max(total_steps * grad_accum, 1)
+    last100 = step_losses[-100:] if step_losses else []
     result = {
+        "run_id": run_id,
         "config": config_name,
         "seed": seed,
         "block_size": block_size,
         "activation_bits": activation_bits,
         "no_quant": no_quant,
         "no_act_quant": no_act_quant,
+        "mix_blocks": list(spec["mix_blocks"]) if spec["mix_blocks"] else None,
+        "mix_bits": list(spec["mix_bits"]) if spec["mix_bits"] else None,
+        "weight_block": spec.get("weight_block"),
+        "weight_residual_passes": (spec.get("weight_residual")
+                                   if isinstance(spec.get("weight_residual"), int)
+                                   and spec.get("weight_residual", 0) > 1 else None),
+        "weight_int_bits": spec.get("weight_int"),
+        "layer_quant_map": quant_map if not no_quant else {},
         "lr_schedule": lr_schedule,
-        "train_loss": total_loss / max(total_steps * grad_accum, 1),
-        "eval_loss": eval_loss,
+        "optimizer": optimizer_type,
+        "train_loss": train_loss_avg,
+        "train_loss_last100": sum(last100) / len(last100) if last100 else train_loss_avg,
+        "val_loss": val_loss,
+        "val_best": min([val_loss] + [v["loss"] for v in val_curve]) if val_loss == val_loss else (
+            min([v["loss"] for v in val_curve]) if val_curve else float("nan")),
+        "val_curve": val_curve,
+        "test_loss": test_loss,
+        "gen_gap_test_minus_train": (test_loss - train_loss_avg)
+            if (test_loss == test_loss and train_loss_avg == train_loss_avg) else float("nan"),
         "steps": total_steps,
+        "total_steps_planned": total_train_steps,
+        "resumed_from_step": start_step,
         "load_time_s": load_time,
         "train_wall_time_s": train_wall_time,
-        "eval_wall_time_s": eval_wall_time,
         "total_wall_time_s": total_wall_time,
         "ms_per_step": ms_per_step,
         "peak_mem_gb": peak_mem_gb,
         "act_mse_pre": quant_pre["act_mse"],
         "act_snr_db_pre": quant_pre["act_snr_db"],
+        "act_snr_db_pre_by_depth": quant_pre["act_snr_db_by_depth"],
         "act_mse_post": quant_post["act_mse"],
         "act_snr_db_post": quant_post["act_snr_db"],
+        "act_snr_db_post_by_depth": quant_post["act_snr_db_by_depth"],
+        "checkpoint": str(ckpt_path) if ckpt_path else None,
         "loss_curve": step_losses,
+        "provenance": provenance or {},
+        "finished_at": time.strftime("%Y-%m-%d %H:%M:%S"),
     }
+
+    if results_file:
+        atomic_write_json(results_file, result)
+        print(f"  Results written to {results_file}")
+
+    atomic_append_ledger(ledger_file, {"event": "done", "run_id": run_id,
+                                       "val": val_loss, "test": test_loss})
+    write_live_status(status_file, run_id, config_name, total_steps, total_train_steps,
+                      train_loss_avg, ms_per_step, time.time() - exp_t0, phase="done")
     return result
 
 
+def derive_model_tag(model_path):
+    p = str(model_path).lower()
+    if "olmo3" in p or "olmo-3" in p:
+        size = "7b" if "7b" in p else ("1b" if "1b" in p else "x")
+        return f"olmo3-{size}"
+    if "olmo" in p:
+        size = "7b" if "7b" in p else ("1b" if "1b" in p else "x")
+        return f"olmo2-{size}"
+    return Path(model_path).name
+
+
+def _user_set(flag):
+    """True if the user explicitly passed the flag (smoke presets must not clobber it)."""
+    argv = sys.argv
+    if flag in argv:
+        return True
+    return any(a.startswith(flag + "=") for a in argv)
+
+
 def main():
-    parser = argparse.ArgumentParser(description="BitLinear MX block-size feasibility study")
-    parser.add_argument("--model", type=str, default="/work/dfm/brainsurgery/models/olmo_2_7b",
+    parser = argparse.ArgumentParser(description="BitLinear MX on OLMo/Dolci — resumable unit runner")
+    parser.add_argument("--model", type=str, default="/work/dfm/brainsurgery/models/olmo3_1025_7b",
                         help="Path to OLMo model")
+    parser.add_argument("--model-tag", type=str, default=None,
+                        help="Short tag for run_ids (default: derived from --model)")
     parser.add_argument("--data", type=str,
                         default="/work/dfm/HRM-Text/data/dfm10_dolci_tool_use_repaired_sources/dolci_tool_use_repaired",
-                        help="Path to Dolci dataset root")
+                        help="Path to Dolci dataset root (used only if --hf-dataset is not set)")
+    parser.add_argument("--hf-dataset", type=str, default="allenai/Dolci-Instruct-SFT",
+                        help="HuggingFace dataset ID")
+    parser.add_argument("--configs", type=str, required=True,
+                        help="Exactly ONE config token: bf16 | ternary_only | block:bits | "
+                             "mixed: '32:8-4' (bits), '16-64:8' (blocks), '16-full:4'")
+    parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--epochs", type=int, default=1)
-    parser.add_argument("--max-samples", type=int, default=None, help="Limit training samples")
-    parser.add_argument("--max-seq-len", type=int, default=2048)
-    parser.add_argument("--batch-size", type=int, default=2)
-    parser.add_argument("--grad-accum", type=int, default=4)
+    parser.add_argument("--train-samples", type=int, default=20000)
+    parser.add_argument("--val-samples", type=int, default=4000)
+    parser.add_argument("--test-samples", type=int, default=4000)
+    parser.add_argument("--max-seq-len", type=int, default=1024)
+    parser.add_argument("--batch-size", type=int, default=1)
+    parser.add_argument("--grad-accum", type=int, default=16)
+    parser.add_argument("--eval-batch-size", type=int, default=8)
     parser.add_argument("--lr", type=float, default=1e-4)
-    parser.add_argument("--eval-samples", type=int, default=100)
-    parser.add_argument("--block-sizes", type=str, default="16,32,64,128,256,full",
-                        help="Comma-separated block sizes to sweep")
-    parser.add_argument("--activation-bits", type=str, default="4,8",
-                        help="Comma-separated MX activation bit-widths to sweep")
-    parser.add_argument("--configs", type=str, default=None,
-                        help="Specific configs, comma-separated. Supports 'bf16', 'ternary_only', and 'block:bits' (e.g. 'full:8,32:4'). Overrides --block-sizes/--activation-bits cross product.")
-    parser.add_argument("--seeds", type=str, default=None,
-                        help="Comma-separated seeds for multi-seed runs (e.g. '1,2,3'). Default: single run with --data-seed.")
-    parser.add_argument("--lr-schedule", type=str, default="flat",
-                        choices=["flat", "cosine"],
-                        help="LR schedule: flat (constant) or cosine (linear warmup 10% + cosine decay)")
-    parser.add_argument("--output", type=str, default="results.json",
-                        help="Output JSON file for results")
-    parser.add_argument("--overview-file", type=str, default="overview.txt",
-                        help="Live overview table file (for tmux dashboard)")
-    parser.add_argument("--status-file", type=str, default="status.json",
-                        help="Live status JSON file (for tmux dashboard)")
-    parser.add_argument("--hf-dataset", type=str, default=None,
-                        help="HuggingFace dataset ID (e.g. allenai/Dolci-Instruct-SFT). Overrides --data")
-    parser.add_argument("--optimizer", type=str, default="adamw",
-                        choices=["adamw", "adamw8bit"],
-                        help="Optimizer type. adamw8bit uses bitsandbytes for low memory")
-    parser.add_argument("--grad-checkpoint", action="store_true",
-                        help="Enable gradient checkpointing to save memory")
-    parser.add_argument("--smoke", action="store_true", help="Quick smoke test with 1B model and tiny sample")
-    parser.add_argument("--smoke-7b", action="store_true", help="Quick smoke test with 7B model, HF Dolci, 8-bit AdamW")
-    parser.add_argument("--data-seed", type=int, default=42, help="Random seed for reproducible train/eval split")
-    parser.add_argument("--cache-data", action="store_true",
-                        help="Pre-load and cache dataset once, reuse across all configs (same train/eval split)")
-    parser.add_argument("--wandb-project", type=str, default="bitlinear-mx-feasibility",
-                        help="Wandb project name")
-    parser.add_argument("--wandb-offline", action="store_true", help="Run wandb in offline mode")
+    parser.add_argument("--lr-schedule", type=str, default="cosine", choices=["flat", "cosine"])
+    parser.add_argument("--optimizer", type=str, default="adamw", choices=["adamw", "adamw8bit"])
+    parser.add_argument("--resume-every", type=int, default=250,
+                        help="Save a resume checkpoint every N optimizer steps (0 = never)")
+    parser.add_argument("--val-probe-samples", type=int, default=1000,
+                        help="Val subset size for mid-run loss probes")
+    # state locations
+    parser.add_argument("--results-dir", type=str, default="results")
+    parser.add_argument("--checkpoint-dir", type=str, default="checkpoints")
+    parser.add_argument("--resume-dir-root", type=str, default="resume",
+                        help="Per-unit resume dirs are <root>/<run_id>/")
+    parser.add_argument("--splits-file", type=str, default="splits/seed42.json")
+    parser.add_argument("--pool-cache", type=str, default="cache/pool.pt",
+                        help="Tokenized pool cache (shared across units)")
+    parser.add_argument("--ledger", type=str, default="ledger.jsonl")
+    parser.add_argument("--status-file", type=str, default="status_live.json")
+    parser.add_argument("--run-id", type=str, default=None,
+                        help="Override the run_id (default: <model-tag>_<config>_seed<seed>)")
+    # presets
+    parser.add_argument("--no-quant-head", action="store_true",
+                        help="Sanity diagnostic: keep lm_head in bf16 (not BitLinear)")
+    parser.add_argument("--smoke", action="store_true", help="Quick 1B smoke test")
+    parser.add_argument("--smoke-7b", action="store_true", help="Quick 7B smoke test")
     parser.add_argument("--no-wandb", action="store_true", help="Disable wandb entirely")
+    parser.add_argument("--wandb-project", type=str, default="bitlinear-mx-feasibility")
+    parser.add_argument("--wandb-offline", action="store_true", help="Run wandb in offline mode")
     args = parser.parse_args()
 
-    if args.smoke:
-        args.model = "/work/dfm/brainsurgery/models/olmo_2_1b"
-        args.max_samples = 100
-        args.epochs = 1
-        args.batch_size = 1
-        args.grad_accum = 2
-        args.eval_samples = 20
-        args.max_seq_len = 512
-        args.block_sizes = "32,full"
-        args.activation_bits = "8"
-
-    if args.smoke_7b:
-        args.model = "/work/dfm/brainsurgery/models/olmo3_1025_7b"
+    if args.smoke or args.smoke_7b:
+        if args.smoke_7b:
+            args.model = "/work/dfm/brainsurgery/models/olmo3_1025_7b"
+            args.optimizer = "adamw8bit"
+        else:
+            args.model = "/work/dfm/brainsurgery/models/olmo_2_1b"
         args.hf_dataset = "allenai/Dolci-Instruct-SFT"
-        args.optimizer = "adamw8bit"
-        args.max_samples = 20
+        args.train_samples, args.val_samples, args.test_samples = 120, 40, 40
         args.epochs = 1
         args.batch_size = 1
         args.grad_accum = 2
-        args.eval_samples = 10
         args.max_seq_len = 512
-        args.block_sizes = "32,full"
-        args.activation_bits = "8"
+        if not _user_set("--resume-every"):
+            args.resume_every = 5
+        args.val_probe_samples = 20
+        if not _user_set("--configs"):
+            args.configs = "32:8"
 
-    block_sizes = []
-    for bs in args.block_sizes.split(","):
-        bs = bs.strip()
-        block_sizes.append(bs if bs == "full" else int(bs))
+    spec = parse_config_token(args.configs.strip())
+    spec["no_quant_head"] = args.no_quant_head
+    model_tag = args.model_tag or derive_model_tag(args.model)
+    run_id = args.run_id or f"{model_tag}_{spec['name']}_seed{args.seed}"
+    results_file = Path(args.results_dir) / f"{run_id}.json"
+    resume_dir = Path(args.resume_dir_root) / run_id
 
-    activation_bits_list = [int(b) for b in args.activation_bits.split(",")]
-
-    if args.configs:
-        config_specs = []
-        for token in args.configs.split(","):
-            token = token.strip()
-            if token == "bf16":
-                config_specs.append({"name": "bf16", "no_quant": True, "no_act_quant": False, "block_size": None, "bits": None})
-            elif token == "ternary_only":
-                config_specs.append({"name": "ternary_only", "no_quant": False, "no_act_quant": True, "block_size": None, "bits": None})
-            else:
-                bs_str, bits_str = token.split(":")
-                bs = bs_str if bs_str == "full" else int(bs_str)
-                bits = int(bits_str)
-                config_specs.append({"name": f"block={bs}_bits={bits}", "no_quant": False, "no_act_quant": False, "block_size": bs, "bits": bits})
-    else:
-        config_specs = [
-            {"name": f"block={bs}_bits={bits}", "no_quant": False, "no_act_quant": False, "block_size": bs, "bits": bits}
-            for bits in activation_bits_list
-            for bs in block_sizes
-        ]
-
-    seeds = [int(s) for s in args.seeds.split(",")] if args.seeds else [args.data_seed]
-
-    all_configs = []
-    for spec in config_specs:
-        for seed in seeds:
-            all_configs.append(f"{spec['name']}_seed{seed}")
-    total_experiments = len(all_configs)
-
-    dtype = torch.bfloat16
     device = "cuda" if torch.cuda.is_available() else "cpu"
+    dtype = torch.bfloat16
+
+    # ---- skip if done
+    if results_file.exists():
+        print(f"  {run_id} already done ({results_file}) — skipping")
+        # clean up any stale resume dir for a done unit
+        if resume_dir.exists():
+            shutil.rmtree(resume_dir, ignore_errors=True)
+        return
+
+    print(f"\nBitLinear MX unit: {run_id}")
+    print(f"  Model: {args.model} (tag={model_tag})")
+    print(f"  Data:  {args.hf_dataset or args.data}")
+    print(f"  Config: {args.configs} | seed={args.seed} | optimizer={args.optimizer} | "
+          f"lr={args.lr} ({args.lr_schedule}) | seq={args.max_seq_len} | "
+          f"batch={args.batch_size} x accum={args.grad_accum}")
+    print(f"  Splits: {args.splits_file} | resume-every={args.resume_every}")
 
     wandb_enabled = WANDB and not args.no_wandb
     if wandb_enabled:
         if args.wandb_offline:
             os.environ["WANDB_MODE"] = "offline"
-        wandb.init(
-            project=args.wandb_project,
-            config={
-                "model": args.model,
-                "data": args.data,
-                "block_sizes": block_sizes,
-                "activation_bits": activation_bits_list,
-                "epochs": args.epochs,
-                "max_samples": args.max_samples,
-                "max_seq_len": args.max_seq_len,
-                "batch_size": args.batch_size,
-                "grad_accum": args.grad_accum,
-                "lr": args.lr,
-                "lr_schedule": args.lr_schedule,
-                "seeds": seeds,
-                "eval_samples": args.eval_samples,
-                "device": device,
-                "dtype": str(dtype),
-            },
-        )
-        print(f"  Wandb enabled: project={args.wandb_project}")
-    else:
-        print(f"  Wandb not installed — logging to JSON only")
-
-    print(f"\nFeasibility study: OLMo + BitLinear MX")
-    print(f"  Model: {args.model}")
-    print(f"  Data: {args.data if not args.hf_dataset else args.hf_dataset}")
-    print(f"  Block sizes: {block_sizes}")
-    print(f"  Activation bits: {activation_bits_list}")
-    print(f"  Epochs: {args.epochs}, max_samples: {args.max_samples}, batch: {args.batch_size}")
-    print(f"  Device: {device}, dtype: {dtype}")
-    print(f"  Total experiments: {total_experiments}")
-
-    cached_data = None
-    if args.cache_data:
-        print(f"\n  Pre-loading and caching dataset (seed={args.data_seed}) ...")
-        from transformers import AutoTokenizer
-        cache_tokenizer = AutoTokenizer.from_pretrained(args.model)
-        if cache_tokenizer.chat_template is None:
-            cache_tokenizer.chat_template = OLMO_CHAT_TEMPLATE
-        if cache_tokenizer.pad_token is None:
-            cache_tokenizer.pad_token = cache_tokenizer.eos_token
-
-        n_total = args.max_samples or 2000
-        n_eval = min(args.eval_samples, n_total // 5) if n_total >= 5 else 0
-        n_load = n_total + n_eval
-
-        if args.hf_dataset:
-            full_ds = DolciHFDataset(args.hf_dataset, cache_tokenizer, args.max_seq_len, n_load)
-        else:
-            full_ds = DolciDataset(args.data, cache_tokenizer, args.max_seq_len, n_load)
-
-        import random
-        rng = random.Random(args.data_seed)
-        indices = list(range(len(full_ds)))
-        rng.shuffle(indices)
-        eval_indices = set(indices[:n_eval]) if n_eval > 0 else set()
-        train_indices = indices[n_eval:] if n_eval > 0 else indices
-
-        train_ds = _SimpleSubset(full_ds, train_indices)
-        eval_ds = _SimpleSubset(full_ds, list(eval_indices)) if n_eval > 0 else None
-        cached_data = (train_ds, eval_ds)
-        print(f"  Cached: {len(train_ds)} train, {len(eval_ds) if eval_ds else 0} eval (deterministic split)")
-
-    all_results = []
-    done_configs = set()
-    if args.output and Path(args.output).exists():
         try:
-            with open(args.output) as f:
-                prev = json.load(f)
-            for r in prev:
-                if "config" in r and "eval_loss" in r:
-                    all_results.append(r)
-                    done_configs.add(r["config"])
-            if done_configs:
-                print(f"  Resuming: {len(done_configs)} experiments already completed, skipping them")
-        except (json.JSONDecodeError, KeyError):
-            pass
-    print_overview(all_configs, all_results, current_idx=None, overview_file=args.overview_file)
+            wandb.init(project=args.wandb_project, config=vars(args), name=run_id)
+        except Exception as e:
+            print(f"  WARNING: wandb.init failed ({type(e).__name__}) — falling back to JSON-only logging")
+            wandb_enabled = False
+    if not wandb_enabled:
+        print(f"  Wandb disabled — logging to JSON only")
 
-    sweep_t0 = time.time()
-    exp_idx = 0
-    for spec in config_specs:
-        for seed in seeds:
-            exp_idx += 1
-            config_name = f"{spec['name']}_seed{seed}"
-            if config_name in done_configs:
-                print(f"  [{exp_idx}/{total_experiments}] {config_name} already done, skipping")
-                continue
-            result = run_experiment(
-                model_path=args.model,
-                data_dir=args.data,
-                block_size=spec["block_size"] or "full",
-                activation_bits=spec["bits"] or 0,
-                epochs=args.epochs,
-                max_samples=args.max_samples,
-                max_seq_len=args.max_seq_len,
-                batch_size=args.batch_size,
-                grad_accum=args.grad_accum,
-                lr=args.lr,
-                device=device,
-                dtype=dtype,
-                eval_samples=args.eval_samples,
-                wandb_enabled=wandb_enabled,
-                exp_index=exp_idx,
-                total_experiments=total_experiments,
-                overview_file=args.overview_file,
-                status_file=args.status_file,
-                all_configs=all_configs,
-                all_results=all_results,
-                hf_dataset=args.hf_dataset,
-                optimizer_type=args.optimizer,
-                cached_data=cached_data,
-                seed=seed,
-                no_quant=spec["no_quant"],
-                no_act_quant=spec["no_act_quant"],
-                lr_schedule=args.lr_schedule,
-                config_name_override=config_name,
-            )
-            all_results.append(result)
+    atomic_append_ledger(args.ledger, {"event": "claimed", "run_id": run_id})
 
-            Path(args.output).parent.mkdir(parents=True, exist_ok=True)
-            with open(args.output, "w") as f:
-                json.dump(all_results, f, indent=2)
-            print(f"  Saved intermediate results to {args.output}")
+    tokenizer = AutoTokenizer.from_pretrained(args.model)
+    if tokenizer.chat_template is None:
+        tokenizer.chat_template = OLMO_CHAT_TEMPLATE
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
 
-            print_overview(all_configs, all_results, current_idx=exp_idx if exp_idx < total_experiments else None, overview_file=args.overview_file)
+    n_pool = args.train_samples + args.val_samples + args.test_samples
+    pool_cache = args.pool_cache
+    if args.smoke or args.smoke_7b:
+        # keep smoke runs out of the real pool cache
+        pool_cache = str(Path(args.pool_cache).with_suffix("")) + f".smoke{args.max_seq_len}.pt"
 
-    total_sweep_time = time.time() - sweep_t0
-    print(f"  Total sweep time: {total_sweep_time:.1f}s ({total_sweep_time/60:.1f}m)")
+    examples = build_or_load_pool(args.hf_dataset, args.data, tokenizer,
+                                  args.max_seq_len, n_pool, pool_cache)
 
-    if wandb_enabled:
-        table = wandb.Table(columns=[
-            "Config", "Train Loss", "Eval Loss", "ms/step", "Peak GB",
-            "Train Time", "Eval Time", "Act MSE", "Act SNR (dB)",
-        ])
-        for r in all_results:
-            table.add_data(
-                r["config"],
-                f"{r['train_loss']:.4f}",
-                f"{r['eval_loss']:.4f}",
-                f"{r['ms_per_step']:.1f}",
-                f"{r['peak_mem_gb']:.2f}",
-                f"{r['train_wall_time_s']:.1f}",
-                f"{r['eval_wall_time_s']:.1f}",
-                f"{r['act_mse_post']:.6f}",
-                f"{r['act_snr_db_post']:.2f}",
-            )
-        wandb.log({"summary_table": table})
-        wandb.finish()
+    metadata = {"hf_dataset": args.hf_dataset or args.data, "max_seq_len": args.max_seq_len,
+                "tokenizer": type(tokenizer).__name__, "pool_cache": str(pool_cache)}
+    train_idx, val_idx, test_idx = load_or_make_splits(
+        args.splits_file, len(examples), args.train_samples, args.val_samples,
+        args.test_samples, args.seed, metadata)
 
-    print(f"\n{'='*120}")
-    print(f"  FINAL SUMMARY")
-    print(f"{'='*120}")
-    print(f"{'#':>3}  {'Config':<30} {'Eval Loss':>10} {'Train Loss':>11} {'ms/step':>8} {'Peak GB':>8} {'Train Time':>11} {'Eval Time':>10} {'Act MSE':>10} {'Act SNR':>9}")
-    print(f"{'-'*120}")
-    for i, r in enumerate(all_results):
-        print(f"{i+1:>3}  {r['config']:<30} {r['eval_loss']:>10.4f} {r['train_loss']:>11.4f} {r['ms_per_step']:>8.1f} {r['peak_mem_gb']:>8.2f} {r['train_wall_time_s']:>10.1f}s {r['eval_wall_time_s']:>9.1f}s {r['act_mse_post']:>10.6f} {r['act_snr_db_post']:>8.2f}")
+    train_ds = PoolDataset(examples, train_idx)
+    val_ds = PoolDataset(examples, val_idx)
+    test_ds = PoolDataset(examples, test_idx)
+    quant_probe_ds = PoolDataset(examples, train_idx[:16])
 
-    if len(seeds) > 1:
-        print(f"\n{'='*120}")
-        print(f"  AGGREGATED (mean ± std across {len(seeds)} seeds)")
-        print(f"{'='*120}")
-        print(f"  {'Config':<30} {'Eval Loss':>18} {'Train Loss':>18} {'Act SNR':>14}")
-        print(f"  {'-'*80}")
-        for spec in config_specs:
-            name = spec["name"]
-            seed_results = [r for r in all_results if r["config"].startswith(name + "_seed")]
-            if not seed_results:
-                continue
-            evals = [r["eval_loss"] for r in seed_results]
-            trains = [r["train_loss"] for r in seed_results]
-            snrs = [r["act_snr_db_post"] for r in seed_results]
-            eval_mean = sum(evals) / len(evals)
-            eval_std = (sum((e - eval_mean) ** 2 for e in evals) / len(evals)) ** 0.5
-            train_mean = sum(trains) / len(trains)
-            train_std = (sum((t - train_mean) ** 2 for t in trains) / len(trains)) ** 0.5
-            snr_mean = sum(snrs) / len(snrs)
-            snr_std = (sum((s - snr_mean) ** 2 for s in snrs) / len(snrs)) ** 0.5
-            print(f"  {name:<30} {eval_mean:>8.4f} ± {eval_std:.4f}  {train_mean:>8.4f} ± {train_std:.4f}  {snr_mean:>6.2f} ± {snr_std:.2f}")
+    result = run_experiment(
+        model_path=args.model,
+        data_dir=args.data,
+        spec=spec,
+        run_id=run_id,
+        seed=args.seed,
+        epochs=args.epochs,
+        max_seq_len=args.max_seq_len,
+        batch_size=args.batch_size,
+        grad_accum=args.grad_accum,
+        eval_batch_size=args.eval_batch_size,
+        lr=args.lr,
+        device=device,
+        dtype=dtype,
+        wandb_enabled=wandb_enabled,
+        optimizer_type=args.optimizer,
+        lr_schedule=args.lr_schedule,
+        train_ds=train_ds,
+        val_ds=val_ds,
+        test_ds=test_ds,
+        quant_probe_ds=quant_probe_ds,
+        resume_dir=str(resume_dir) if args.resume_every > 0 else None,
+        checkpoint_dir=args.checkpoint_dir,
+        results_file=str(results_file),
+        status_file=args.status_file,
+        ledger_file=args.ledger,
+        resume_every=args.resume_every,
+        val_probe_samples=args.val_probe_samples,
+        provenance=collect_provenance(args),
+    )
 
-    print(f"\n  Total sweep time: {total_sweep_time:.1f}s ({total_sweep_time/60:.1f}m)")
-    print(f"  Full results saved to {args.output}")
+    print(f"\n  UNIT DONE: {run_id}")
+    print(f"    train={result['train_loss']:.4f}  val={result['val_loss']:.4f}  "
+          f"test={result['test_loss']:.4f}  snr={result['act_snr_db_post']:.2f} dB  "
+          f"wall={result['total_wall_time_s']/60:.1f} min")
 
 
 if __name__ == "__main__":
