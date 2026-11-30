@@ -168,27 +168,29 @@ def quantize_weights_tiled(weight, weight_range, measure, eps, tile, lambda_=1):
 
     return w_dequant, 1.0
 
-def quantize_weights_residual(weight, weight_range, measure, eps, block_size, lambda_=1):
+def quantize_weights_residual(weight, weight_range, measure, eps, block_size, lambda_=1, passes=2):
     """
     Per-block residual ternary: alphabet enrichment at fixed partition geometry.
 
-    First pass = standard block-wise ternary (AbsMean scale per block).
-    Second pass = block-wise ternary of the rounding residual R = W - W1,
-    with its own per-block scale (same measure on R). Output W1 + W2 carries
-    up to 9 effective levels per block (the sum of two ternary alphabets,
-    {-(s1+s2) ... +(s1+s2)}) and two scales of side information per block.
-    Both scales fold into the weights: runtime-free, no extra online
+    Pass 1 = standard block-wise ternary (AbsMean scale per block). Each
+    further pass = block-wise ternary of the running residual W - sum(W_k),
+    with its own per-block scale (same measure). k passes carry up to 3^k
+    effective levels per block (a signed-digit / bitplane expansion in base 3
+    with data-adaptive place values) and k scales of side information per
+    block. All scales fold into the weights: runtime-free, no extra online
     ops, no extra memory traffic at inference.
 
-    Gradient flows through both passes (each is an STE identity), so QAT
-    trains the residual scale jointly with the weights.
+    Gradient flows through all passes (each is an STE identity), so QAT
+    trains all scales jointly with the weights.
     """
-    w1, _ = quantize_weights_blockwise(weight, weight_range, measure, eps,
-                                       block_size, lambda_)
-    r = weight - w1
-    w2, _ = quantize_weights_blockwise(r, weight_range, measure, eps,
-                                       block_size, lambda_)
-    return w1 + w2, 1.0
+    total, _ = quantize_weights_blockwise(weight, weight_range, measure, eps,
+                                          block_size, lambda_)
+    for _ in range(passes - 1):
+        r = weight - total
+        delta, _ = quantize_weights_blockwise(r, weight_range, measure, eps,
+                                              block_size, lambda_)
+        total = total + delta
+    return total, 1.0
 
 def scale(input, range, measure, keepdim, eps):
     return max(abs(k) for k in range) / measure(input.detach(), keepdim=keepdim).clamp_(min=eps)
@@ -276,10 +278,16 @@ class BitLinear(nn.Linear):
                 wbs = (1, self.in_features)      # one scale per output channel
             elif wbs == "col":
                 wbs = (self.out_features, 1)     # one scale per input channel
-            wfn = quantize_weights_residual if self.weight_residual else quantize_weights_blockwise
+            wfn = None
+            passes = 0
+            if self.weight_residual:
+                wfn = quantize_weights_residual
+                passes = self.weight_residual if isinstance(self.weight_residual, int) and self.weight_residual > 1 else 2
+            else:
+                wfn = quantize_weights_blockwise
             w_quant, w_scale = wfn(
                 self.weight, self.weight_range, self.weight_measure,
-                self.eps, wbs, self.lambda_
+                self.eps, wbs, self.lambda_, **({"passes": passes} if wfn is quantize_weights_residual else {})
             )
         else:
             w_scale = scale(self.weight, self.weight_range, self.weight_measure, False, self.eps)
