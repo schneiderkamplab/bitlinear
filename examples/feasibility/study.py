@@ -530,6 +530,8 @@ def parse_config_token(token):
       'wrNpK'   residual ternary with K passes (up to 3^K levels)
       'intN'    uniform int-N weights control, AbsMax scale (e.g. 'int4')
       'intNwM'  int-N weights with blocks of M (e.g. 'int4w32' vs 'wr32')
+      'actNwM'  bf16 weights + N-bit activations in blocks of M — the
+                activation-decomposition cells ('act4w32', 'act8w32')
     """
     weight_block = None
     weight_residual = False
@@ -538,7 +540,8 @@ def parse_config_token(token):
     m = re.search(r"w(row|col|r(\d+)(?:p(\d+))?|(\d+(?:x\d+)?))$", token)
     if m:
         prefix = token[:m.start()].rstrip("_")
-        if ":" in prefix or prefix == "ternary_only" or re.fullmatch(r"int\d+", prefix):
+        if ":" in prefix or prefix == "ternary_only" \
+                or re.fullmatch(r"int\d+|act\d+", prefix):
             base = prefix
             if m.group(1) == "row":
                 weight_block, suffix = "row", "wrow"
@@ -574,6 +577,18 @@ def parse_config_token(token):
                 "block_size": None, "bits": None, "mix_blocks": None, "mix_bits": None,
                 "weight_block": weight_block, "weight_residual": weight_residual,
                 "weight_int": int(m_int.group(1))}
+    m_act = re.fullmatch(r"act(\d+)", base)
+    if m_act:
+        # activation-decomposition cells: bf16 weights + quantized activations
+        # ('act4w32' = bf16 weights, 4-bit acts in blocks of 32). Isolates the
+        # activation-side cost from the weight-side cost in the 2x2.
+        blk = weight_block if isinstance(weight_block, int) else None
+        return {"name": f"act{m_act.group(1)}" + (f"_w{blk}" if blk else ""),
+                "no_quant": False, "no_act_quant": False,
+                "block_size": blk, "bits": int(m_act.group(1)),
+                "mix_blocks": None, "mix_bits": None,
+                "weight_block": None, "weight_residual": False,
+                "weight_bf16": True}
     if ":" not in base:
         raise ValueError(f"unknown config token {token!r}")
     block_part, bits_part = base.split(":", 1)
@@ -783,6 +798,12 @@ def run_experiment(
                 print(f"  Block-wise ternary WEIGHTS: 2D tiles {spec['weight_block'][0]}x{spec['weight_block'][1]}")
             else:
                 print(f"  Block-wise ternary WEIGHTS: blocks of {spec['weight_block']} along in_features")
+        if spec.get("weight_bf16"):
+            # decomposition cell: bf16 weights, only the activation path is
+            # quantized (the 'actNwM' tokens)
+            replace_kwargs["weight_measure"] = None
+            print(f"  BF16 WEIGHTS + activation quant only "
+                  f"(act bits {activation_range}, block {mx_block})")
         if spec.get("weight_int"):
             replace_kwargs["weight_range"] = range_from_bits(spec["weight_int"])
             replace_kwargs["weight_measure"] = "AbsMax"
