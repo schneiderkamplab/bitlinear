@@ -537,6 +537,15 @@ def parse_config_token(token):
     weight_residual = False
     suffix = ""
     base = token
+    # optional act-precision suffix 'aN' (e.g. 'int4w32a8' = int-4 weights in
+    # blocks of 32 PLUS 8-bit activations in the same block shape): the
+    # deployable 2x2 cells. Parsed off the end first, then the wN suffix.
+    act_bits = None
+    m_a = re.search(r"a(\d+)$", token)
+    if m_a:
+        act_bits = int(m_a.group(1))
+        token = token[:m_a.start()]
+    base = token
     m = re.search(r"w(row|col|r(\d+)(?:p(\d+))?|(\d+(?:x\d+)?))$", token)
     if m:
         prefix = token[:m.start()].rstrip("_")
@@ -570,13 +579,24 @@ def parse_config_token(token):
     m_int = re.fullmatch(r"int(\d+)", base)
     if m_int:
         # uniform int-N weights control (AbsMax scale per block/partition),
-        # no activation quantization — the bits-matched opponent for the
-        # residual-ternary alphabet (e.g. 'int4w32' vs 'ternary_only_wr32')
+        # no activation quantization by default — the bits-matched opponent
+        # for the residual-ternary alphabet (e.g. 'int4w32' vs 'ternary_only_wr32').
+        # 'aN' re-enables activation quantization for the deployable cells.
+        if act_bits is not None:
+            act_blk = weight_block if isinstance(weight_block, int) else 32
+            return {"name": f"int{m_int.group(1)}" + (f"_{suffix}" if suffix else "") + f"_a{act_bits}",
+                    "no_quant": False, "no_act_quant": False,
+                    "block_size": act_blk, "bits": act_bits,
+                    "mix_blocks": None, "mix_bits": None,
+                    "weight_block": weight_block, "weight_residual": weight_residual,
+                    "weight_int": int(m_int.group(1))}
         return {"name": f"int{m_int.group(1)}" + (f"_{suffix}" if suffix else ""),
                 "no_quant": False, "no_act_quant": True,
                 "block_size": None, "bits": None, "mix_blocks": None, "mix_bits": None,
                 "weight_block": weight_block, "weight_residual": weight_residual,
                 "weight_int": int(m_int.group(1))}
+    if act_bits is not None:
+        raise ValueError(f"act-precision suffix 'a{act_bits}' only supported on intN tokens (got '{token}')")
     m_act = re.fullmatch(r"act(\d+)", base)
     if m_act:
         # activation-decomposition cells: bf16 weights + quantized activations
