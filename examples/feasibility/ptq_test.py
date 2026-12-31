@@ -39,10 +39,13 @@ TERNARY = dict(weight_range=(-1, 1), weight_measure="AbsMean", strategy="round_c
                norm="LayerNorm", lambda_=1.0)
 
 
-def make_model(path, device, weights="bf16", weight_block=None,
-               act_bits=None, act_block=None):
+def make_model(path, device, weights="bf16", weight_block=None, weight_residual=False,
+               act_bits=None, act_block=None, weight_int=None):
     """BitLinear-ized model for one PTQ config (or plain bf16 if weights='bf16'
-    and act_bits is None)."""
+    and act_bits is None). weight_block may be an int (blocks along
+    in_features), 'row'/'col' (per-row/per-column scales), or a (h, w) 2D tile.
+    weight_residual may be True (2 passes) or an int = number of passes.
+    weight_int selects the uniform int-N weights control (AbsMax scale)."""
     from transformers import AutoModelForCausalLM
     model = AutoModelForCausalLM.from_pretrained(path, dtype=torch.bfloat16,
                                                  device_map=device)
@@ -53,8 +56,14 @@ def make_model(path, device, weights="bf16", weight_block=None,
     kw = dict(TERNARY)
     if weights == "bf16":
         kw["weight_measure"] = None
-    elif weight_block is not None:
-        kw["weight_block_size"] = int(weight_block)
+    else:
+        if weight_int is not None:
+            kw["weight_range"] = study.range_from_bits(weight_int)
+            kw["weight_measure"] = "AbsMax"
+        if weight_block is not None:
+            kw["weight_block_size"] = weight_block
+    if weight_residual:
+        kw["weight_residual"] = weight_residual
     if act_bits is None:
         kw["activation_measure"] = None      # activations unquantized
         kw["mx"] = False
@@ -148,6 +157,25 @@ def main():
         run("ternary_global", weights="ternary", weight_block=None)
         for wb in [8, 16, 32, 64, 128]:
             run(f"ternary_w{wb}", weights="ternary", weight_block=wb)
+        # block-size curve continuation toward the per-row limit
+        for wb in [256, 512, 1024]:
+            run(f"ternary_w{wb}", weights="ternary", weight_block=wb)
+        # partition geometry: per-row / per-column / 2D tiles
+        run("ternary_wrow", weights="ternary", weight_block="row")
+        run("ternary_wcol", weights="ternary", weight_block="col")
+        run("ternary_w32x32", weights="ternary", weight_block=(32, 32))
+        run("ternary_w64x64", weights="ternary", weight_block=(64, 64))
+        # alphabet enrichment: per-block residual ternary (two ternary passes)
+        run("ternary_wr32", weights="ternary", weight_block=32, weight_residual=True)
+        run("ternary_wr128", weights="ternary", weight_block=128, weight_residual=True)
+        # the bits-vs-accuracy ladder: 3rd and 4th ternary pass (+1.58 bits each)
+        run("ternary_wr32p3", weights="ternary", weight_block=32, weight_residual=3)
+        run("ternary_wr128p3", weights="ternary", weight_block=128, weight_residual=3)
+        run("ternary_wr32p4", weights="ternary", weight_block=32, weight_residual=4)
+        # uniform int-weights controls (the bits-matched opponents)
+        run("int4_w32", weights="ternary", weight_int=4, weight_block=32)
+        run("int4_w128", weights="ternary", weight_int=4, weight_block=128)
+        run("int8_w32", weights="ternary", weight_int=8, weight_block=32)
 
     if args.mode in ("acts", "both"):
         for bits in [4, 8]:

@@ -520,29 +520,95 @@ def parse_config_token(token):
 
     Supported: 'bf16', 'ternary_only', 'block:bits' (e.g. '32:8', 'full:8'),
     mixed bits '32:8-4', mixed blocks '16-64:8', '16-full:4'.
-    Optional weight-block suffix 'wN' (e.g. 'ternary_only_w32', '32:8w32'):
-    enables block-wise ternary weight quantization with blocks of N along the
-    input dimension.
+    Optional weight-partition suffix:
+      'wN'      blocks of N along in_features (e.g. 'ternary_only_w32', '32:8w32')
+      'wrow'    per-row scales (one scale per output channel)
+      'wcol'    per-column scales (one scale per input channel)
+      'wHxW'    2D tiles (e.g. 'w32x32')
+      'wrN'     per-block residual ternary, 2 passes (second ternary pass on
+                the rounding residual; alphabet enrichment, runtime-free)
+      'wrNpK'   residual ternary with K passes (up to 3^K levels)
+      'intN'    uniform int-N weights control, AbsMax scale (e.g. 'int4')
+      'intNwM'  int-N weights with blocks of M (e.g. 'int4w32' vs 'wr32')
+      'actNwM'  bf16 weights + N-bit activations in blocks of M — the
+                activation-decomposition cells ('act4w32', 'act8w32')
     """
     weight_block = None
+    weight_residual = False
+    suffix = ""
     base = token
-    m = re.search(r"w(\d+)$", token)
+    # optional act-precision suffix 'aN' (e.g. 'int4w32a8' = int-4 weights in
+    # blocks of 32 PLUS 8-bit activations in the same block shape): the
+    # deployable 2x2 cells. Parsed off the end first, then the wN suffix.
+    act_bits = None
+    m_a = re.search(r"a(\d+)$", token)
+    if m_a:
+        act_bits = int(m_a.group(1))
+        token = token[:m_a.start()]
+    base = token
+    m = re.search(r"w(row|col|r(\d+)(?:p(\d+))?|(\d+(?:x\d+)?))$", token)
     if m:
         prefix = token[:m.start()].rstrip("_")
-        if ":" in prefix or prefix == "ternary_only":
-            weight_block = int(m.group(1))
+        if ":" in prefix or prefix == "ternary_only" \
+                or re.fullmatch(r"int\d+|act\d+", prefix):
             base = prefix
+            if m.group(1) == "row":
+                weight_block, suffix = "row", "wrow"
+            elif m.group(1) == "col":
+                weight_block, suffix = "col", "wcol"
+            elif m.group(2):
+                weight_block = int(m.group(2))
+                passes = int(m.group(3)) if m.group(3) else 2
+                weight_residual = passes
+                suffix = f"wr{m.group(2)}" + (f"p{m.group(3)}" if m.group(3) else "")
+            else:
+                parts = m.group(4).split("x")
+                weight_block = (int(parts[0]), int(parts[1])) if len(parts) == 2 else int(parts[0])
+                suffix = f"w{m.group(4)}"
     if base == "bf16":
         if weight_block:
             raise ValueError("bf16 has no weight quantization; wN suffix not applicable")
         return {"name": "bf16", "no_quant": True, "no_act_quant": False,
                 "block_size": None, "bits": None, "mix_blocks": None, "mix_bits": None,
-                "weight_block": None}
+                "weight_block": None, "weight_residual": False}
     if base == "ternary_only":
-        return {"name": "ternary_only" + (f"_w{weight_block}" if weight_block else ""),
+        return {"name": "ternary_only" + (f"_{suffix}" if suffix else ""),
                 "no_quant": False, "no_act_quant": True,
                 "block_size": None, "bits": None, "mix_blocks": None, "mix_bits": None,
-                "weight_block": weight_block}
+                "weight_block": weight_block, "weight_residual": weight_residual}
+    m_int = re.fullmatch(r"int(\d+)", base)
+    if m_int:
+        # uniform int-N weights control (AbsMax scale per block/partition),
+        # no activation quantization by default — the bits-matched opponent
+        # for the residual-ternary alphabet (e.g. 'int4w32' vs 'ternary_only_wr32').
+        # 'aN' re-enables activation quantization for the deployable cells.
+        if act_bits is not None:
+            act_blk = weight_block if isinstance(weight_block, int) else 32
+            return {"name": f"int{m_int.group(1)}" + (f"_{suffix}" if suffix else "") + f"_a{act_bits}",
+                    "no_quant": False, "no_act_quant": False,
+                    "block_size": act_blk, "bits": act_bits,
+                    "mix_blocks": None, "mix_bits": None,
+                    "weight_block": weight_block, "weight_residual": weight_residual,
+                    "weight_int": int(m_int.group(1))}
+        return {"name": f"int{m_int.group(1)}" + (f"_{suffix}" if suffix else ""),
+                "no_quant": False, "no_act_quant": True,
+                "block_size": None, "bits": None, "mix_blocks": None, "mix_bits": None,
+                "weight_block": weight_block, "weight_residual": weight_residual,
+                "weight_int": int(m_int.group(1))}
+    if act_bits is not None:
+        raise ValueError(f"act-precision suffix 'a{act_bits}' only supported on intN tokens (got '{token}')")
+    m_act = re.fullmatch(r"act(\d+)", base)
+    if m_act:
+        # activation-decomposition cells: bf16 weights + quantized activations
+        # ('act4w32' = bf16 weights, 4-bit acts in blocks of 32). Isolates the
+        # activation-side cost from the weight-side cost in the 2x2.
+        blk = weight_block if isinstance(weight_block, int) else None
+        return {"name": f"act{m_act.group(1)}" + (f"_w{blk}" if blk else ""),
+                "no_quant": False, "no_act_quant": False,
+                "block_size": blk, "bits": int(m_act.group(1)),
+                "mix_blocks": None, "mix_bits": None,
+                "weight_block": None, "weight_residual": False,
+                "weight_bf16": True}
     if ":" not in base:
         raise ValueError(f"unknown config token {token!r}")
     block_part, bits_part = base.split(":", 1)
@@ -565,11 +631,11 @@ def parse_config_token(token):
     else:
         block = block_part if block_part == "full" else int(block_part)
 
-    suffix = f"_w{weight_block}" if weight_block else ""
+    suffix = f"_{suffix}" if suffix else ""
     return {"name": f"block={block_part}_bits={bits_part}{suffix}", "no_quant": False,
             "no_act_quant": False, "block_size": block, "bits": bits,
             "mix_blocks": mix_blocks, "mix_bits": mix_bits,
-            "weight_block": weight_block}
+            "weight_block": weight_block, "weight_residual": weight_residual}
 
 
 def save_resume_state(resume_dir, model, optimizer, scheduler, step, total_steps, extra=None):
@@ -647,7 +713,10 @@ def layer_quant_map(model):
                 "block": None if mod.mx_block_size is None else int(mod.mx_block_size),
                 "bits": bits if mod.mx_activation_range is not None else None,
                 "activation_measure": type(mod.activation_measure).__name__ if mod.activation_measure is not None else None,
-                "weight_block": None if mod.weight_block_size is None else int(mod.weight_block_size),
+                "weight_block": None if mod.weight_block_size is None else (
+                    mod.weight_block_size if isinstance(mod.weight_block_size, str)
+                    else (list(mod.weight_block_size) if isinstance(mod.weight_block_size, (tuple, list))
+                          else int(mod.weight_block_size))),
             }
     return m
 
@@ -740,8 +809,31 @@ def run_experiment(
         else:
             print(f"  Replacing Linears with BitLinear(mx=True, block_size={mx_block}, bits={activation_range})")
         if spec.get("weight_block"):
-            replace_kwargs["weight_block_size"] = int(spec["weight_block"])
-            print(f"  Block-wise ternary WEIGHTS: blocks of {spec['weight_block']} along in_features")
+            replace_kwargs["weight_block_size"] = spec["weight_block"]
+            if spec["weight_block"] == "row":
+                print("  Block-wise ternary WEIGHTS: per-row scales (one per output channel)")
+            elif spec["weight_block"] == "col":
+                print("  Block-wise ternary WEIGHTS: per-column scales (one per input channel)")
+            elif isinstance(spec["weight_block"], tuple):
+                print(f"  Block-wise ternary WEIGHTS: 2D tiles {spec['weight_block'][0]}x{spec['weight_block'][1]}")
+            else:
+                print(f"  Block-wise ternary WEIGHTS: blocks of {spec['weight_block']} along in_features")
+        if spec.get("weight_bf16"):
+            # decomposition cell: bf16 weights, only the activation path is
+            # quantized (the 'actNwM' tokens)
+            replace_kwargs["weight_measure"] = None
+            print(f"  BF16 WEIGHTS + activation quant only "
+                  f"(act bits {activation_range}, block {mx_block})")
+        if spec.get("weight_int"):
+            replace_kwargs["weight_range"] = range_from_bits(spec["weight_int"])
+            replace_kwargs["weight_measure"] = "AbsMax"
+            print(f"  UNIFORM int{spec['weight_int']} WEIGHTS control: AbsMax scale, "
+                  f"{spec['weight_block'] if spec['weight_block'] else 'per-tensor'} partition")
+        if spec.get("weight_residual"):
+            replace_kwargs["weight_residual"] = spec["weight_residual"]
+            _p = spec["weight_residual"] if isinstance(spec["weight_residual"], int) and spec["weight_residual"] > 1 else 2
+            print(f"  RESIDUAL ternary WEIGHTS: {_p} ternary passes on the residual ladder "
+                  f"(blocks of {spec['weight_block']})")
         orig_head = getattr(model, "lm_head", None)
         replace_modules(model, nn.Linear, BitLinear, replace_kwargs)
         if spec.get("no_quant_head") and orig_head is not None:
@@ -1029,6 +1121,10 @@ def run_experiment(
         "mix_blocks": list(spec["mix_blocks"]) if spec["mix_blocks"] else None,
         "mix_bits": list(spec["mix_bits"]) if spec["mix_bits"] else None,
         "weight_block": spec.get("weight_block"),
+        "weight_residual_passes": (spec.get("weight_residual")
+                                   if isinstance(spec.get("weight_residual"), int)
+                                   and spec.get("weight_residual", 0) > 1 else None),
+        "weight_int_bits": spec.get("weight_int"),
         "layer_quant_map": quant_map if not no_quant else {},
         "lr_schedule": lr_schedule,
         "optimizer": optimizer_type,

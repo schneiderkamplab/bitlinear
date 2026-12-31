@@ -56,16 +56,24 @@ data_of() {
 
 config_to_name() {
     cfg="$1"
-    suffix=""
-    if printf '%s' "$cfg" | grep -qE 'w[0-9]+$'; then
-        digits="$(printf '%s' "$cfg" | sed 's/.*w\([0-9]*\)$/\1/')"
-        suffix="_w${digits}"
-        cfg="$(printf '%s' "$cfg" | sed 's/_*w[0-9]*$//')"
-    fi
+    # tokens whose python (study.py) name equals the token itself
     case "$cfg" in
-        bf16|ternary_only) echo "$cfg$suffix" ;;
-        *) echo "block=$(printf '%s' "$cfg" | sed 's/:/_bits=/')$suffix" ;;
+        bf16) echo "bf16"; return ;;
+        ternary_only*) echo "$cfg"; return ;;
+        int[0-9]*w[0-9]*) echo "${cfg%%w*}_w${cfg##*w}"; return ;;
+        int[0-9]*) echo "$cfg"; return ;;
     esac
+    # block:bits tokens with an optional weight-partition suffix
+    suffix=""; base="$cfg"
+    case "$cfg" in
+        *wrow)            suffix="_wrow"; base="${cfg%wrow}" ;;
+        *wcol)            suffix="_wcol"; base="${cfg%wcol}" ;;
+        *wr[0-9]*p[0-9]*) suffix="_w${cfg##*w}"; base="${cfg%w*}" ;;
+        *wr[0-9]*)        suffix="_w${cfg##*w}"; base="${cfg%w*}" ;;
+        *w[0-9]*x[0-9]*)  suffix="_w${cfg##*w}"; base="${cfg%w*}" ;;
+        *w[0-9]*)         suffix="_w${cfg##*w}"; base="${cfg%w*}" ;;
+    esac
+    echo "block=$(printf '%s' "$base" | sed 's/:/_bits=/')$suffix"
 }
 
 attempt=0

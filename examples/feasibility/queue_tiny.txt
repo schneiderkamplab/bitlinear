@@ -85,3 +85,85 @@ smollm2-135m bf16 42 1e-3 --run-id smollm2-135m_bf16_lr1e3_seed42
 gemma3-270m full:8w32 42
 smollm2-135m full:8w32 42
 olmo2-1b full:8w32 42
+
+# ---- weight-partition geometry, QAT follow-up: per-row scales (wrow)
+#      queued unconditionally (hardware per-channel story); PTQ winners
+#      will be appended after the screen
+gemma3-270m ternary_only_wrow 42
+gemma3-270m ternary_only_wrow 43
+gemma3-270m ternary_only_wrow 44
+
+# ---- PTQ screen winners -> QAT (screen: watch_geo / ptq_geo.log, Nov 29)
+#      wr128 tied wrow on gemma, dominated on smollm2 (wr32 best), flat on 1B
+gemma3-270m ternary_only_wr128 42
+gemma3-270m ternary_only_wr128 43
+gemma3-270m ternary_only_wr128 44
+smollm2-135m ternary_only_wr32 42
+
+# ---- residual ternary follow-ups (Nov 30 morning): wr128 stunned on gemma
+#      QAT (0.884 vs w32 1.295) and broke the smollm2 flatline (5.29 vs 6.54).
+#      Fill the grid: wr32-vs-wr128 under QAT, error bars, 1B transfer.
+gemma3-270m ternary_only_wr32 42
+gemma3-270m ternary_only_wr32 43
+gemma3-270m ternary_only_wr32 44
+smollm2-135m ternary_only_wr32 43
+smollm2-135m ternary_only_wr32 44
+smollm2-135m ternary_only_wr128 42
+olmo2-1b ternary_only_wr32 42
+olmo2-1b ternary_only_wr128 42
+
+# ---- pass-3 ladder, full error bars (upgraded from 1 seed Nov 30)
+gemma3-270m ternary_only_wr32p3 43
+gemma3-270m ternary_only_wr32p3 44
+smollm2-135m ternary_only_wr32p3 43
+smollm2-135m ternary_only_wr32p3 44
+
+# ---- pass-3 ladder probes (Nov 30): does the 3rd ternary pass pay?
+gemma3-270m ternary_only_wr32p3 42
+smollm2-135m ternary_only_wr32p3 42
+
+# ---- uniform int4 weights control, 3 seeds (Dec 1): bits-matched opponent
+#      of wr32 (int4 = 4.00 bits + 1 scale/block vs wr32 = 3.17 + 2)
+gemma3-270m int4w32 42
+gemma3-270m int4w32 43
+gemma3-270m int4w32 44
+smollm2-135m int4w32 42
+smollm2-135m int4w32 43
+smollm2-135m int4w32 44
+
+# ---- deployable MX combination: ternary weights + blocked int8 activations
+#      (additivity predicts composition; one seed each pending verdict)
+gemma3-270m 32:8wr32 42
+smollm2-135m 32:8wr32 42
+olmo2-1b 32:8wr32 42
+
+# ---- Dec 1 (evening), triggered by first QAT verdicts: p3 pays under QAT,
+#      so find the real knee; int4 dominates, so run the bits-matched int3
+gemma3-270m ternary_only_wr32p4 42
+gemma3-270m ternary_only_wr32p4 43
+gemma3-270m ternary_only_wr32p4 44
+smollm2-135m ternary_only_wr32p4 42
+smollm2-135m ternary_only_wr32p4 43
+smollm2-135m ternary_only_wr32p4 44
+gemma3-270m int3w32 42
+gemma3-270m int3w32 43
+gemma3-270m int3w32 44
+smollm2-135m int3w32 42
+smollm2-135m int3w32 43
+smollm2-135m int3w32 44
+
+# ---- activation decomposition cells (Dec 1): bf16 weights + quantized acts.
+#      Isolates the activation-side cost under QAT; gates the activation-side
+#      direction (online act residuals etc.)
+gemma3-270m act4w32 42
+gemma3-270m act4w32 43
+gemma3-270m act4w32 44
+gemma3-270m act8w32 42
+smollm2-135m act4w32 42
+smollm2-135m act4w32 43
+smollm2-135m act4w32 44
+smollm2-135m act8w32 42
+
+# ---- tiny 2x2 completion (1 seed each)
+gemma3-270m int4w32a8 42
+smollm2-135m int4w32a8 42

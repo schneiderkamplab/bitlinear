@@ -1,0 +1,22 @@
+# reordered Dec 7 (user priority): matched-act deployable cells first.
+# Each reads against its already-done anchor:
+#   int4w32a8  vs 32:8wr32 0.5664
+#   int4w32a4  vs 32:4wr32 (new) and int4w32 0.4668
+#   int3w32a8  bits-matched weights + act8
+olmo3-7b int4w32a8
+olmo3-7b int4w32a4
+olmo3-7b 32:4wr32
+olmo3-7b int3w32a8
+# parity confirmation seeds (headline number)
+# activation-pool decomposition at scale
+olmo3-7b act4w32
+olmo3-7b act8w32
+# bits-matched weight verdict at 7B
+olmo3-7b int3w32
+# mechanism probe, resumes from step-500 state
+olmo3-7b ternary_only_wr32p3
+
+# ---- aggressive activation regime (challenge BitNet v2): ternary/int weights x low-bit acts
+olmo3-7b 32:4w32
+olmo3-7b 32:3w32
+olmo3-7b int4w32a3
