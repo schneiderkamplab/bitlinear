@@ -1,0 +1,22 @@
+# Track D — 4-bit activation failure sweep, ternary weights fixed (w32).
+# Purpose: confirm the Phase-8 zero-training failure map under QAT.
+# Phase-8 probe verdict: block-32 4-bit fails on expressiveness (oracle==absmax,
+# FP4 e2m1 +1.5-2 dB), per-tensor fails on outliers; ~18 dB threshold confirmed.
+# Sharpened priority: the block-16/32/64 knee + FP4 (once the e2m1 activation
+# quantizer lands in bitlinear.py) + Hadamard pre-rotation for the p10 residue.
+# Format: <model-tag> <config-token> [<seed>]   (tiny runner defaults to 3 seeds)
+# gemma3-270m: cliff ladder at 4-bit, w32 weights, 3 seeds
+gemma3-270m 32:4w32
+gemma3-270m 64:4w32
+gemma3-270m 128:4w32
+gemma3-270m 256:4w32
+gemma3-270m full:4w32
+# decomposition control: bf16 weights + 4-bit acts (does ternary-weights
+# interaction move the cliff, or is it pure activation geometry?)
+gemma3-270m act4w32
+# 8-bit anchor for the same ladder (expect flat: blocking null at 8 bits)
+gemma3-270m full:8w32
+# replication tier (run after gemma confirms the cliff position)
+smollm2-135m 32:4w32
+smollm2-135m 128:4w32
+smollm2-135m full:4w32

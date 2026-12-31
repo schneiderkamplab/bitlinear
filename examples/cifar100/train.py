@@ -134,6 +134,15 @@ BASE_KWARGS = dict(
 )
 
 
+# mixed-precision configs: (block_first_half, block_second_half, bits_first_half, bits_second_half)
+# the BitLinear layers are ordered by depth; the first half is the "early" layers
+MIXED_CONFIGS = {
+    "mx16-32:8": (16, 32, 8, 8),
+    "mx16-32:4": (16, 32, 4, 4),
+    "mx32:8-4": (32, 32, 8, 4),
+}
+
+
 def config_kwargs(name):
     """Map a config name like b32:8 / full:8 / ternary_only / fp32 to BitLinear kwargs."""
     if name == "fp32":
@@ -164,6 +173,22 @@ def build_model(config, arch="cnn"):
         model = ViT()
     else:
         raise ValueError(arch)
+    if config in MIXED_CONFIGS:
+        b1, b2, bits1, bits2 = MIXED_CONFIGS[config]
+        kwargs = dict(
+            BASE_KWARGS, mx=True,
+            mx_activation_range=range_from_bits(bits1),
+            activation_range=range_from_bits(bits1),
+            mx_block_size=b1,
+        )
+        replace_modules(model, nn.Linear, BitLinear, kwargs)
+        mods = [m for m in model.modules() if isinstance(m, BitLinear)]
+        half = (len(mods) + 1) // 2
+        for i, m in enumerate(mods):
+            if i >= half:
+                m.mx_block_size = b2
+                m.mx_activation_range = range_from_bits(bits2)
+        return model, True
     kwargs = config_kwargs(config)
     if kwargs is None:
         return model, False
@@ -224,7 +249,8 @@ def main():
     args = parser.parse_args()
 
     if args.list_configs:
-        for c in ["fp32", "ternary_only", "full:8", "full:4", "b16:8", "b32:8", "b64:8", "b16:4", "b32:4", "b64:4"]:
+        for c in ["fp32", "ternary_only", "full:8", "full:4", "b16:8", "b32:8", "b64:8",
+                  "b16:4", "b32:4", "b64:4", *MIXED_CONFIGS]:
             print(c)
         return
 

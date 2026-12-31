@@ -363,6 +363,208 @@ dead weight at 8-bit activations. Block size barely matters once adopted (16≈3
 
 ---
 
+## Phase 7: Residual Ternary vs Uniform int-N — "is int4 simply better?" (Dec 1–7, 2026)
+
+### Setup
+
+New weight-alphabet axes on the same Phase-4/6 protocol, all in the no-act-quant family
+(matched activation precision: none), all with block geometry 32:
+
+- `wrN` — per-block **residual ternary**: k-pass signed-digit ladder (`quantize_weights_residual`,
+  commit 248837a). Each pass ternarizes the running residual with its own per-block scale;
+  k passes carry up to 3^k levels. Default `wr32` = 2 passes. Compute cost: k matmuls.
+- `intN` / `intNwM` — **uniform int-N weights control** with AbsMax scale (commit 569f824):
+  the control that asks whether the ternary alphabet itself is worth keeping at equal bits.
+- `aN` / `actNwM` tokens (commits e205b43, ec81e84) — act-precision-matched deployable
+  configs (`int4w32a8`); grammar committed, runs **pending**.
+
+Tiny tier at 3 calibration seeds (42/43/44); 1B/7B single seed 42. Pass-count bug fixed in
+569f824 (QAT replace path dropped the passes argument); all wrNp3/p4 result files postdate
+the fix, so the ladder labels are trustworthy.
+
+### Level/bit accounting (per weight, excluding block scales)
+
+| scheme | passes | levels | bits/weight | matmuls |
+|---|---|---|---|---|
+| ternary_w32 (p1) | 1 | 3 | ~1.58 | 1 |
+| wr32 (p2) | 2 | 9 | ~3.17 | 2 |
+| int3w32 | — | 8 | 3.0 | 1 |
+| wr32p3 | 3 | 27 | ~4.75 | 3 |
+| int4w32 | — | 16 | 4.0 | 1 |
+| wr32p4 | 4 | 81 | ~6.34 | 4 |
+
+### Val loss (tiny tier, 3-seed mean; spread ≤ .01 for all wr/int units)
+
+| config | Gemma-270M | SmolLM2-135M |
+|---|---|---|
+| bf16 | 0.6352 | 0.7691 |
+| **int4w32** | **0.6634** | **0.8764** |
+| int3w32 | 0.7292 | 1.3852 |
+| wr32p4 (81 lvl) | 0.7495 | 1.4091 |
+| wr32p3 (27 lvl) | 0.7818 | 1.7826 |
+| wr32 (9 lvl) | 0.8634 | 5.2699 |
+| ternary_w32 (3 lvl) | 1.2947 | 6.5388 |
+
+Larger scale, single seed (val):
+
+| config | OLMo-2-1B | OLMo-3-7B |
+|---|---|---|
+| bf16 | — | 0.4608 |
+| **int4w32** | — | **0.4668** |
+| wr32 | 0.6977 | 0.5356 |
+| ternary_w32 | 0.9501 | 0.6364 |
+
+### Finding G1 — yes: uniform int-N dominates the residual ladder on loss, at every scale, with fewer bits
+
+- Gemma: `int4w32` (16 levels, 4.0 bits) 0.663 < `wr32p4` (81 levels, 6.3 bits) 0.750.
+  Even `int3w32` (8 levels, 3.0 bits) beats the best residual config.
+- SmolLM2: `int4w32` 0.876 vs `wr32p4` 1.409 — the gap is 3× larger.
+- 7B: `int4_w32` 0.4668 is the best quantized result of the entire study, within 0.006 of the
+  bf16 ceiling, vs wr32 0.5356.
+- At matched bits the verdict is the same: int3 (3.0 bits) beats wr32/p2 (3.17 bits) 0.729 vs 0.863.
+
+The base-3 signed-digit ladder is level-inefficient: per-pass scales spread levels geometrically,
+wasting alphabet on regions a uniform AbsMax grid covers better. Extra passes also cost k matmuls
+(Gemma wall: 1399 s → 2745 s from p1 to p4, ~2×) — so residual ternary is dominated on loss,
+bits, and compute simultaneously. The residual-ternary idea is dead as a weight representation.
+
+### Finding G2 — downstream agrees int4 > residual everywhere paired, but re-opens the ternary question
+
+lm-eval 0-shot lambada_openai (1000 examples, same OOD harness as Phase 6):
+
+| config | Gemma-270M (3s) | SmolLM2-135M (3s) | OLMo-2-1B | OLMo-3-7B |
+|---|---|---|---|---|
+| bf16 | 40.1 | 44.2 | 63.8 | 66.3 |
+| ternary_w32 | **42.9** | 30.0 | **58.6** | **60.1** |
+| int4w32 | 35.4 | **48.5** | — | — |
+| wr32 | 33.0 | 39.4 | 58.4 | 55.8 |
+| wr32p3 | 29.6 | 28.0 | — | — |
+
+- int4 ≥ residual on downstream everywhere they are paired (Gemma 35.4 vs 33.0;
+  SmolLM2 48.5 vs 39.4), consistent with the loss ordering. No conflict here.
+- But the loss/downstream decoupling (F6) persists and now cuts against int4's loss win:
+  on Gemma, plain `ternary_w32` is the *downstream* winner (42.9, above bf16) despite being
+  0.63 nats worse on loss; on SmolLM2 the ordering flips the other way (int4 48.5, above bf16,
+  vs ternary_w32 30.0). Residual's loss gains actively *mislead* at 7B: wr32 improves val by
+  0.10 nats over ternary_w32 yet drops 4.3 pp downstream (60.1 → 55.8).
+- Working interpretation: richer weight alphabets increase effective capacity, and on a 20k
+  pool that capacity converts to memorization, exactly as the high-LR units did in F6/F7.
+  Loss-based ranking of weight alphabets at this pool size over-detects alphabet fineness.
+
+### Finding G3 — cost side
+
+Per-matmul cost is identical across alphabets (same ms/step within noise); the residual ladder's
+k passes are pure overhead (p4 ≈ 2× wall of p1). intN pays 4 bits/weight of storage vs ternary's
+1.58 — the one axis where the ternary family keeps an edge, and the reason the deployable
+`int4w32a8` / ternary 2×2 comparison (act-precision-matched, pending runs) matters.
+
+### Where this leaves the study
+
+- **Weight representation ranking (loss):** int4w32 > int3w32 > wr-ladder > ternary_w32.
+- **Weight representation ranking (downstream):** family- and scale-dependent; ternary_w32
+  holds its own or wins at 1B/7B/Gemma. No alphabet dominates both currencies.
+- The original ternary premise survives in weakened form: ternary_w32 remains the best
+  *bits-per-weight-per-downstream-point* config wherever measured at 1B+.
+
+### Open follow-ups
+
+- `int4` (no w32) control runs — the grammar exists (569f824) but no results; without them the
+  int4w32 gain cannot be decomposed into "int alphabet" vs "w32 blocking".
+- `int4w32a8` / actNwM deployable 2×2 runs (grammar committed, pending).
+- Downstream for int3w32 and wr32p4 (missing); a 1B int4w32 anchor.
+- Reconcile the Gemma vs SmolLM2 downstream flip (family-dependence, cf. F4) before any
+  alphabet recommendation is treated as general.
+
+---
+
+## Phase 8: When does 4-bit activation quantization fail? (Dec 18, 2026)
+
+Scope per the standing decision: **weights stay ternary (w32); the swept axis is activations.**
+Two zero-training probes on Gemma-3-270M and SmolLM2-135M (HF checkpoints, `OLMO_CHAT_TEMPLATE`
+fallback exactly as `study.py` does), probe pool = 2048 stream-order Dolci examples, val 512,
+8 batches @ seq 1024. **Probe splits are NOT the QAT 28k pool** — cross-config deltas are the
+signal, absolute losses are probe-relative (bf16 reference: gemma 1.852, smollm2 1.523).
+
+- `act4_failure_probe.py` — per-layer activation SNR + per-block SNR distributions across
+  bits {4,8} × block {full,256,128,64,32,16,8}, quantized offline with BitLinear's own
+  `round_clamp_blockwise`; plus a PTQ loss ladder per config.
+- `act4_failure_modes.py` — the failure-mode hierarchy on captured activations:
+  AbsMax (deployed) vs clipped-scale (c·σ grid) vs **oracle scale** (per-block MSE-optimal,
+  ceiling of any single scale) vs **true FP4 e2m1** codebook `{0,±.5,±1,±1.5,±2,±3,±4,±6}`;
+  victim-side error attribution (AbsMax maps the outlier itself exactly to the top level —
+  the damage lands on the bulk of its block/tensor).
+
+### H-ladder — SNR vs block size (mean over all Linear inputs, both models agree ±0.5 dB)
+
+| block | full | 256 | 128 | 64 | 32 | 16 | 8 |
+|---|---|---|---|---|---|---|---|
+| 4-bit SNR dB | 5.2 / 5.9 | 11.2 / 11.4 | 12.8 / 13.2 | 14.8 / 15.1 | 16.6 / 17.0 | 18.1 / 18.6 | 19.3 / 19.9 |
+| 8-bit SNR dB | 24.5 / 24.9 | 33.8 | 35.5 | 37.6 | 39.6 | 41.3 | 42.7 |
+| frac of 4-bit blocks < 18 dB | 1.00 | .95/.81 | .88/.78 | .66/.60 | .39/.38 | .20/.19 | .14/.12 |
+
+- **~18 dB absorption threshold confirmed a fourth way**: the QAT penalty curve (7B/1B/270M,
+  Phase 4/6), the PTQ threshold probes, and now the loss ladder all bend at the same SNR.
+  Block-16 (18.1–18.6 dB) is where 4-bit loss goes flat; block-32 (16.6–17.0) is "just below" —
+  matching 32:4's small but real QAT penalty. 8-bit is above threshold even per-tensor.
+- **Halving law**: each block-size halving buys only ~1–1.5 dB at 4-bit (vs the ~6 dB/4× of
+  clean blocks) — sub-logarithmic because of the hard residue below.
+- **Hard residue**: the worst 10% of blocks sit at 5–8 dB at *every* block size (p10 row:
+  full 5.2 → 32 5.5 → 8 8.2). Blocking cannot fix heavy-tail blocks; only alphabet geometry
+  or rotations can.
+
+### H-modes — the failure-mode verdict (gemma / smollm2 replicate each other)
+
+| config | AbsMax → oracle (dB) | outlier-share | FP4 e2m1 − int4 | verdict |
+|---|---|---|---|---|
+| 4-bit block-32 | 17.2–20.6 → **identical** | **0.0 dB** | **+1.4 to +2.2 dB** | expressiveness |
+| 4-bit per-tensor | 4.5–6.7 → 8.0–13.0 | **+1.9 to +6.3 dB** | −1 to +2 dB | outliers |
+| 8-bit per-tensor | 18.1–28.9 → +0.4–3.0 | small | n/a (4-bit codebook) | above threshold |
+
+1. **At the deployed config (4-bit, block-32) the failure is NOT outliers.** The per-block
+   AbsMax scale is already MSE-optimal (oracle gap = 0.0 dB in every module type, both
+   models); clipping *hurts* (−2 dB). The 17–19 dB plateau is the 16-level alphabet failing
+   on **heavy-tailed within-block mass**: post-LN tensors have max/σ 23–100 and kurtosis
+   29–719, so even 32-element blocks contain extreme values.
+2. **At per-tensor (full:4) the failure IS outliers**: smarter scaling recovers 1.9–6.3 dB
+   (largest on o_proj/down_proj), but even the oracle stays 13–17 dB below the 25.8 dB
+   4-bit ideal — one scale for a max/σ≈100 tensor is structurally dead, matching full:4's
+   +1.8-nat QAT catastrophe.
+3. **FP4 e2m1 beats int4 on activations (+1.5–2 dB at block granularity)** — the mirror image
+   of the Phase-7 weight result (uniform int beat the geometric ternary ladder on weights).
+   Alphabet geometry matters on both sides, in opposite directions: weights want uniform
+   grids, activations (heavy-tailed) want log-spaced levels.
+4. **down_proj is the failure hotspot** (max/σ ≈ 100, kurtosis ≈ 719, 1.7% outlier channels;
+   lowest block SNR at 4-bit, worst per-tensor 8-bit SNR). Independent corroboration of the
+   down_proj asymmetry seen in the FlexMoRE subspace work.
+
+### Loss ladder (PTQ, bf16 weights + act quant — the clean activation-cost instrument)
+
+Gemma-270M (nats, bf16 ref 1.852; compounding PTQ level ~9 nats is expected, deltas are signal):
+
+| block | full | 256 | 128 | 64 | 32 | 16 | 8 |
+|---|---|---|---|---|---|---|---|
+| 4-bit | 11.15 | 10.50 | 10.08 | 9.72 | 9.50 | 9.40 | 9.34 |
+| 8-bit | 9.19 | 9.16 | 9.15 | 9.16 | 9.15 | 9.15 | 9.15 |
+
+Broad monotone ramp, no sharp knee: ~0.3–0.4 nats per block-size doubling at 4-bit; flat
+everywhere at 8-bit. SmolLM2's PTQ curve is non-monotone (its known loss-pathology, F7) —
+treat it as replication of the SNR story only. The ternary-weight PTQ pass saturates at
+~11.8 for every config (the Phase-4 zero-training rubble), confirming PTQ loss cannot rank
+activation configs once ternary weights are in — QAT confirmation is mandatory.
+
+### Prediction and follow-ups
+
+- **FP4-block32 should match int4-block16 at the same 4-bit payload** (+1.5–2 dB ≈ one
+  halving's worth). Testable in QAT once an e2m1 activation quantizer exists alongside
+  `round_clamp_blockwise` (~30 lines); queue `queue_act4.txt` sharpens to blocks {16,32,64}.
+- **Hadamard pre-rotation** targets the p10 residue directly (equalizes within-block tails).
+- QAT confirmation of the ladder on the shared node when free (queue_act4.txt).
+- Artifacts: `results/act4_failure_{gemma3-270m,smollm2-135m}.json`,
+  `results/act4_modes_{gemma3-270m,smollm2-135m}.json`, `cache/pool_probe_*.pt`,
+  `splits/probe_*.json`.
+
+---
+
 ## Visualizations
 
 3D activation magnitude surface plots and quantization error surfaces were generated for 5 configs × 3 layer depths = 27 plots:

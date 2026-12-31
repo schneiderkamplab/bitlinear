@@ -43,3 +43,717 @@
 {"ts": 1795356233.4723344, "ts_h": "2026-11-22 15:03:53", "event": "ckpt", "run_id": "olmo3-7b_bf16_seed42", "step": 500, "val": 0.5325403084848542}
 {"ts": 1795357218.9089413, "ts_h": "2026-11-22 15:20:18", "event": "ckpt", "run_id": "olmo3-7b_bf16_seed42", "step": 750, "val": 0.42335767165568555}
 {"ts": 1795358203.547298, "ts_h": "2026-11-22 15:36:43", "event": "ckpt", "run_id": "olmo3-7b_bf16_seed42", "step": 1000, "val": 0.359397775120676}
+{"ts": 1795359439.7212758, "ts_h": "2026-11-22 15:57:19", "event": "ckpt_final", "run_id": "olmo3-7b_bf16_seed42", "path": "checkpoints/olmo3-7b_bf16_seed42"}
+{"ts": 1795359441.7085116, "ts_h": "2026-11-22 15:57:21", "event": "done", "run_id": "olmo3-7b_bf16_seed42", "val": 0.4607757476388004, "test": 0.47884700015154885}
+{"ts": 1795359464.2970142, "ts_h": "2026-11-22 15:57:44", "event": "claimed", "run_id": "olmo3-7b_block=32_bits=8-4_seed42"}
+{"ts": 1795359478.905291, "ts_h": "2026-11-22 15:57:58", "event": "start", "run_id": "olmo3-7b_block=32_bits=8-4_seed42", "step": 0}
+{"ts": 1795362063.5585656, "ts_h": "2026-11-22 16:41:03", "event": "ckpt", "run_id": "olmo3-7b_block=32_bits=8-4_seed42", "step": 250, "val": 1.2686960543020414}
+{"ts": 1795364593.3660498, "ts_h": "2026-11-22 17:23:13", "event": "ckpt", "run_id": "olmo3-7b_block=32_bits=8-4_seed42", "step": 500, "val": 0.9720136870744033}
+{"ts": 1795367140.6741786, "ts_h": "2026-11-22 18:05:40", "event": "ckpt", "run_id": "olmo3-7b_block=32_bits=8-4_seed42", "step": 750, "val": 0.7279116952333063}
+{"ts": 1795367648.0205379, "ts_h": "2026-11-22 18:14:08", "event": "claimed", "run_id": "olmo3-7b_block=32_bits=8-4_seed42"}
+{"ts": 1795367677.682881, "ts_h": "2026-11-22 18:14:37", "event": "resume", "run_id": "olmo3-7b_block=32_bits=8-4_seed42", "step": 750}
+{"ts": 1795370504.6010115, "ts_h": "2026-11-22 19:01:44", "event": "ckpt", "run_id": "olmo3-7b_block=32_bits=8-4_seed42", "step": 1000, "val": 0.6867111084219671}
+{"ts": 1795373670.2056363, "ts_h": "2026-11-22 19:54:30", "event": "ckpt_final", "run_id": "olmo3-7b_block=32_bits=8-4_seed42", "path": "checkpoints/olmo3-7b_block=32_bits=8-4_seed42"}
+{"ts": 1795373672.0355399, "ts_h": "2026-11-22 19:54:32", "event": "done", "run_id": "olmo3-7b_block=32_bits=8-4_seed42", "val": 0.7336575080300273, "test": 0.768006430734537}
+{"ts": 1795373693.7395067, "ts_h": "2026-11-22 19:54:53", "event": "claimed", "run_id": "olmo2-1b_ternary_only_seed42"}
+{"ts": 1795373721.4292648, "ts_h": "2026-11-22 19:55:21", "event": "start", "run_id": "olmo2-1b_ternary_only_seed42", "step": 0}
+{"ts": 1795374158.8003519, "ts_h": "2026-11-22 20:02:38", "event": "ckpt", "run_id": "olmo2-1b_ternary_only_seed42", "step": 250, "val": 1.8206918839029884}
+{"ts": 1795374585.2941105, "ts_h": "2026-11-22 20:09:45", "event": "ckpt", "run_id": "olmo2-1b_ternary_only_seed42", "step": 500, "val": 1.3235593094589821}
+{"ts": 1795375005.13982, "ts_h": "2026-11-22 20:16:45", "event": "ckpt", "run_id": "olmo2-1b_ternary_only_seed42", "step": 750, "val": 1.0844814217189889}
+{"ts": 1795375425.5785198, "ts_h": "2026-11-22 20:23:45", "event": "ckpt", "run_id": "olmo2-1b_ternary_only_seed42", "step": 1000, "val": 1.067166081162833}
+{"ts": 1795375916.2411418, "ts_h": "2026-11-22 20:31:56", "event": "ckpt_final", "run_id": "olmo2-1b_ternary_only_seed42", "path": "checkpoints/olmo2-1b_ternary_only_seed42"}
+{"ts": 1795375916.867858, "ts_h": "2026-11-22 20:31:56", "event": "done", "run_id": "olmo2-1b_ternary_only_seed42", "val": 1.0543104934955287, "test": 1.1024514355426311}
+{"ts": 1795375937.8103077, "ts_h": "2026-11-22 20:32:17", "event": "claimed", "run_id": "olmo2-1b_block=32_bits=8_seed42"}
+{"ts": 1795375952.036875, "ts_h": "2026-11-22 20:32:32", "event": "start", "run_id": "olmo2-1b_block=32_bits=8_seed42", "step": 0}
+{"ts": 1795376628.8834772, "ts_h": "2026-11-22 20:43:48", "event": "ckpt", "run_id": "olmo2-1b_block=32_bits=8_seed42", "step": 250, "val": 2.15197274242974}
+{"ts": 1795377301.989951, "ts_h": "2026-11-22 20:55:01", "event": "ckpt", "run_id": "olmo2-1b_block=32_bits=8_seed42", "step": 500, "val": 1.5857635540038904}
+{"ts": 1795377969.6678514, "ts_h": "2026-11-22 21:06:09", "event": "ckpt", "run_id": "olmo2-1b_block=32_bits=8_seed42", "step": 750, "val": 1.3489145185923122}
+{"ts": 1795378635.442289, "ts_h": "2026-11-22 21:17:15", "event": "ckpt", "run_id": "olmo2-1b_block=32_bits=8_seed42", "step": 1000, "val": 1.3351340452139817}
+{"ts": 1795379403.2164207, "ts_h": "2026-11-22 21:30:03", "event": "ckpt_final", "run_id": "olmo2-1b_block=32_bits=8_seed42", "path": "checkpoints/olmo2-1b_block=32_bits=8_seed42"}
+{"ts": 1795379403.8097765, "ts_h": "2026-11-22 21:30:03", "event": "done", "run_id": "olmo2-1b_block=32_bits=8_seed42", "val": 1.2611263307843197, "test": 1.3140645863002522}
+{"ts": 1795379422.634683, "ts_h": "2026-11-22 21:30:22", "event": "claimed", "run_id": "olmo2-1b_ternary_only_w32_seed42"}
+{"ts": 1795379434.9235482, "ts_h": "2026-11-22 21:30:34", "event": "start", "run_id": "olmo2-1b_ternary_only_w32_seed42", "step": 0}
+{"ts": 1795379865.0111048, "ts_h": "2026-11-22 21:37:45", "event": "ckpt", "run_id": "olmo2-1b_ternary_only_w32_seed42", "step": 250, "val": 1.563614297208378}
+{"ts": 1795380298.7581077, "ts_h": "2026-11-22 21:44:58", "event": "ckpt", "run_id": "olmo2-1b_ternary_only_w32_seed42", "step": 500, "val": 1.161002510035569}
+{"ts": 1795380731.735203, "ts_h": "2026-11-22 21:52:11", "event": "ckpt", "run_id": "olmo2-1b_ternary_only_w32_seed42", "step": 750, "val": 0.9900123365953729}
+{"ts": 1795381158.233299, "ts_h": "2026-11-22 21:59:18", "event": "ckpt", "run_id": "olmo2-1b_ternary_only_w32_seed42", "step": 1000, "val": 0.977730422688539}
+{"ts": 1795381666.336566, "ts_h": "2026-11-22 22:07:46", "event": "ckpt_final", "run_id": "olmo2-1b_ternary_only_w32_seed42", "path": "checkpoints/olmo2-1b_ternary_only_w32_seed42"}
+{"ts": 1795381668.100511, "ts_h": "2026-11-22 22:07:48", "event": "done", "run_id": "olmo2-1b_ternary_only_w32_seed42", "val": 0.9500785632904767, "test": 0.9928147316901748}
+{"ts": 1795381688.636141, "ts_h": "2026-11-22 22:08:08", "event": "claimed", "run_id": "olmo2-1b_block=32_bits=8_w32_seed42"}
+{"ts": 1795381703.3388937, "ts_h": "2026-11-22 22:08:23", "event": "start", "run_id": "olmo2-1b_block=32_bits=8_w32_seed42", "step": 0}
+{"ts": 1795382470.742566, "ts_h": "2026-11-22 22:21:10", "event": "ckpt", "run_id": "olmo2-1b_block=32_bits=8_w32_seed42", "step": 250, "val": 2.055025177341338}
+{"ts": 1795383166.4560077, "ts_h": "2026-11-22 22:32:46", "event": "ckpt", "run_id": "olmo2-1b_block=32_bits=8_w32_seed42", "step": 500, "val": 1.5285321263742868}
+{"ts": 1795383872.0883992, "ts_h": "2026-11-22 22:44:32", "event": "ckpt", "run_id": "olmo2-1b_block=32_bits=8_w32_seed42", "step": 750, "val": 1.3304852577805368}
+{"ts": 1795384575.7256527, "ts_h": "2026-11-22 22:56:15", "event": "ckpt", "run_id": "olmo2-1b_block=32_bits=8_w32_seed42", "step": 1000, "val": 1.3204691877058647}
+{"ts": 1795385458.7768464, "ts_h": "2026-11-22 23:10:58", "event": "ckpt_final", "run_id": "olmo2-1b_block=32_bits=8_w32_seed42", "path": "checkpoints/olmo2-1b_block=32_bits=8_w32_seed42"}
+{"ts": 1795385459.9687274, "ts_h": "2026-11-22 23:10:59", "event": "done", "run_id": "olmo2-1b_block=32_bits=8_w32_seed42", "val": 1.2223269127910192, "test": 1.276012175634418}
+{"ts": 1795385485.7774239, "ts_h": "2026-11-22 23:11:25", "event": "claimed", "run_id": "olmo3-7b_ternary_only_w32_seed42"}
+{"ts": 1795385496.9758508, "ts_h": "2026-11-22 23:11:36", "event": "start", "run_id": "olmo3-7b_ternary_only_w32_seed42", "step": 0}
+{"ts": 1795387471.452581, "ts_h": "2026-11-22 23:44:31", "event": "ckpt", "run_id": "olmo3-7b_ternary_only_w32_seed42", "step": 250, "val": 1.0482526124434879}
+{"ts": 1795389490.1402628, "ts_h": "2026-11-23 00:18:10", "event": "ckpt", "run_id": "olmo3-7b_ternary_only_w32_seed42", "step": 500, "val": 0.8268341805949798}
+{"ts": 1795391538.6075385, "ts_h": "2026-11-23 00:52:18", "event": "ckpt", "run_id": "olmo3-7b_ternary_only_w32_seed42", "step": 750, "val": 0.6208342055534116}
+{"ts": 1795393492.5282133, "ts_h": "2026-11-23 01:24:52", "event": "ckpt", "run_id": "olmo3-7b_ternary_only_w32_seed42", "step": 1000, "val": 0.5604759049957063}
+{"ts": 1795395902.268834, "ts_h": "2026-11-23 02:05:02", "event": "ckpt_final", "run_id": "olmo3-7b_ternary_only_w32_seed42", "path": "checkpoints/olmo3-7b_ternary_only_w32_seed42"}
+{"ts": 1795395902.752578, "ts_h": "2026-11-23 02:05:02", "event": "done", "run_id": "olmo3-7b_ternary_only_w32_seed42", "val": 0.6363596027287701, "test": 0.6635259094435579}
+{"ts": 1795395928.2265503, "ts_h": "2026-11-23 02:05:28", "event": "claimed", "run_id": "olmo3-7b_block=32_bits=8_w32_seed42"}
+{"ts": 1795395951.400979, "ts_h": "2026-11-23 02:05:51", "event": "start", "run_id": "olmo3-7b_block=32_bits=8_w32_seed42", "step": 0}
+{"ts": 1795398871.734743, "ts_h": "2026-11-23 02:54:31", "event": "ckpt", "run_id": "olmo3-7b_block=32_bits=8_w32_seed42", "step": 250, "val": 1.1539115109389322}
+{"ts": 1795401787.5635111, "ts_h": "2026-11-23 03:43:07", "event": "ckpt", "run_id": "olmo3-7b_block=32_bits=8_w32_seed42", "step": 500, "val": 0.9016367860352736}
+{"ts": 1795404689.0068278, "ts_h": "2026-11-23 04:31:29", "event": "ckpt", "run_id": "olmo3-7b_block=32_bits=8_w32_seed42", "step": 750, "val": 0.6741910020982812}
+{"ts": 1795407595.7590847, "ts_h": "2026-11-23 05:19:55", "event": "ckpt", "run_id": "olmo3-7b_block=32_bits=8_w32_seed42", "step": 1000, "val": 0.6170415522603033}
+{"ts": 1795410900.502784, "ts_h": "2026-11-23 06:15:00", "event": "ckpt_final", "run_id": "olmo3-7b_block=32_bits=8_w32_seed42", "path": "checkpoints/olmo3-7b_block=32_bits=8_w32_seed42"}
+{"ts": 1795410900.9922674, "ts_h": "2026-11-23 06:15:00", "event": "done", "run_id": "olmo3-7b_block=32_bits=8_w32_seed42", "val": 0.676965337276683, "test": 0.7059323610089476}
+{"ts": 1795410923.4428837, "ts_h": "2026-11-23 06:15:23", "event": "claimed", "run_id": "olmo2-1b_block=full_bits=4_seed42"}
+{"ts": 1795410952.4445307, "ts_h": "2026-11-23 06:15:52", "event": "start", "run_id": "olmo2-1b_block=full_bits=4_seed42", "step": 0}
+{"ts": 1795411651.6752267, "ts_h": "2026-11-23 06:27:31", "event": "ckpt", "run_id": "olmo2-1b_block=full_bits=4_seed42", "step": 250, "val": 2.671534961810485}
+{"ts": 1795412414.3861527, "ts_h": "2026-11-23 06:40:14", "event": "ckpt", "run_id": "olmo2-1b_block=full_bits=4_seed42", "step": 500, "val": 1.9280809273478638}
+{"ts": 1795413110.7335544, "ts_h": "2026-11-23 06:51:50", "event": "ckpt", "run_id": "olmo2-1b_block=full_bits=4_seed42", "step": 750, "val": 1.688072177900836}
+{"ts": 1795413807.8270042, "ts_h": "2026-11-23 07:03:27", "event": "ckpt", "run_id": "olmo2-1b_block=full_bits=4_seed42", "step": 1000, "val": 1.6724806276421162}
+{"ts": 1795414632.4534805, "ts_h": "2026-11-23 07:17:12", "event": "ckpt_final", "run_id": "olmo2-1b_block=full_bits=4_seed42", "path": "checkpoints/olmo2-1b_block=full_bits=4_seed42"}
+{"ts": 1795414632.7253215, "ts_h": "2026-11-23 07:17:12", "event": "done", "run_id": "olmo2-1b_block=full_bits=4_seed42", "val": 1.5455308005108186, "test": 1.6070837637360793}
+{"ts": 1795414653.4301682, "ts_h": "2026-11-23 07:17:33", "event": "claimed", "run_id": "olmo3-7b_block=full_bits=4_seed42"}
+{"ts": 1795414679.1648135, "ts_h": "2026-11-23 07:17:59", "event": "start", "run_id": "olmo3-7b_block=full_bits=4_seed42", "step": 0}
+{"ts": 1795455162.4376235, "ts_h": "2026-11-23 18:32:42", "event": "claimed", "run_id": "olmo3-7b_block=full_bits=4_seed42"}
+{"ts": 1795455188.6608653, "ts_h": "2026-11-23 18:33:08", "event": "start", "run_id": "olmo3-7b_block=full_bits=4_seed42", "step": 0}
+{"ts": 1795457877.1439912, "ts_h": "2026-11-23 19:17:57", "event": "ckpt", "run_id": "olmo3-7b_block=full_bits=4_seed42", "step": 250, "val": 1.421269214015472}
+{"ts": 1795460689.6108198, "ts_h": "2026-11-23 20:04:49", "event": "ckpt", "run_id": "olmo3-7b_block=full_bits=4_seed42", "step": 500, "val": 1.0915059979011192}
+{"ts": 1795463518.7415605, "ts_h": "2026-11-23 20:51:58", "event": "ckpt", "run_id": "olmo3-7b_block=full_bits=4_seed42", "step": 750, "val": 0.8503229257616434}
+{"ts": 1795543452.169235, "ts_h": "2026-11-24 19:04:12", "event": "claimed", "run_id": "olmo3-7b_block=full_bits=4_seed42"}
+{"ts": 1795543498.7402158, "ts_h": "2026-11-24 19:04:58", "event": "resume", "run_id": "olmo3-7b_block=full_bits=4_seed42", "step": 750}
+{"ts": 1795546189.4674413, "ts_h": "2026-11-24 19:49:49", "event": "ckpt", "run_id": "olmo3-7b_block=full_bits=4_seed42", "step": 1000, "val": 0.8122705125222827}
+{"ts": 1795549322.3806312, "ts_h": "2026-11-24 20:42:02", "event": "ckpt_final", "run_id": "olmo3-7b_block=full_bits=4_seed42", "path": "checkpoints/olmo3-7b_block=full_bits=4_seed42"}
+{"ts": 1795549325.0236983, "ts_h": "2026-11-24 20:42:05", "event": "done", "run_id": "olmo3-7b_block=full_bits=4_seed42", "val": 0.8174447940798086, "test": 0.8540809797855512}
+{"ts": 1795557384.5371623, "ts_h": "2026-11-24 22:56:24", "event": "claimed", "run_id": "smoke_gemma_32x8"}
+{"ts": 1795557515.1599689, "ts_h": "2026-11-24 22:58:35", "event": "start", "run_id": "smoke_gemma_32x8", "step": 0}
+{"ts": 1795557522.9461749, "ts_h": "2026-11-24 22:58:42", "event": "ckpt", "run_id": "smoke_gemma_32x8", "step": 5, "val": 10.01178965867851}
+{"ts": 1795557530.0320606, "ts_h": "2026-11-24 22:58:50", "event": "ckpt", "run_id": "smoke_gemma_32x8", "step": 10, "val": 8.552478497372213}
+{"ts": 1795557537.3030615, "ts_h": "2026-11-24 22:58:57", "event": "ckpt", "run_id": "smoke_gemma_32x8", "step": 15, "val": 8.262145850780653}
+{"ts": 1795557544.6089368, "ts_h": "2026-11-24 22:59:04", "event": "ckpt", "run_id": "smoke_gemma_32x8", "step": 20, "val": 8.012829976157246}
+{"ts": 1795557552.3880692, "ts_h": "2026-11-24 22:59:12", "event": "ckpt", "run_id": "smoke_gemma_32x8", "step": 25, "val": 7.923871012698193}
+{"ts": 1795557559.5323663, "ts_h": "2026-11-24 22:59:19", "event": "ckpt", "run_id": "smoke_gemma_32x8", "step": 30, "val": 7.8243790093254235}
+{"ts": 1795557566.955791, "ts_h": "2026-11-24 22:59:26", "event": "ckpt", "run_id": "smoke_gemma_32x8", "step": 35, "val": 7.687658545042146}
+{"ts": 1795557574.4563584, "ts_h": "2026-11-24 22:59:34", "event": "ckpt", "run_id": "smoke_gemma_32x8", "step": 40, "val": 7.600310748538504}
+{"ts": 1795557582.1864572, "ts_h": "2026-11-24 22:59:42", "event": "ckpt", "run_id": "smoke_gemma_32x8", "step": 45, "val": 7.56364474047527}
+{"ts": 1795557589.4483964, "ts_h": "2026-11-24 22:59:49", "event": "ckpt", "run_id": "smoke_gemma_32x8", "step": 50, "val": 7.561908950632019}
+{"ts": 1795557596.7122583, "ts_h": "2026-11-24 22:59:56", "event": "ckpt", "run_id": "smoke_gemma_32x8", "step": 55, "val": 7.562066206591633}
+{"ts": 1795557607.082013, "ts_h": "2026-11-24 23:00:07", "event": "ckpt_final", "run_id": "smoke_gemma_32x8", "path": "checkpoints_smoke/smoke_gemma_32x8"}
+{"ts": 1795557607.3660645, "ts_h": "2026-11-24 23:00:07", "event": "done", "run_id": "smoke_gemma_32x8", "val": 6.87445216063008, "test": 6.843510935582504}
+{"ts": 1795557631.181327, "ts_h": "2026-11-24 23:00:31", "event": "claimed", "run_id": "smoke_smol_tw32"}
+{"ts": 1795557745.9259217, "ts_h": "2026-11-24 23:02:25", "event": "start", "run_id": "smoke_smol_tw32", "step": 0}
+{"ts": 1795557765.7392185, "ts_h": "2026-11-24 23:02:45", "event": "ckpt", "run_id": "smoke_smol_tw32", "step": 5, "val": 22.131388141149763}
+{"ts": 1795557770.2830086, "ts_h": "2026-11-24 23:02:50", "event": "ckpt", "run_id": "smoke_smol_tw32", "step": 10, "val": 13.969312264891876}
+{"ts": 1795557774.8799124, "ts_h": "2026-11-24 23:02:54", "event": "ckpt", "run_id": "smoke_smol_tw32", "step": 15, "val": 11.253953753504259}
+{"ts": 1795557779.283707, "ts_h": "2026-11-24 23:02:59", "event": "ckpt", "run_id": "smoke_smol_tw32", "step": 20, "val": 10.428619604878042}
+{"ts": 1795557783.819754, "ts_h": "2026-11-24 23:03:03", "event": "ckpt", "run_id": "smoke_smol_tw32", "step": 25, "val": 10.408508606833973}
+{"ts": 1795557789.0264974, "ts_h": "2026-11-24 23:03:09", "event": "ckpt", "run_id": "smoke_smol_tw32", "step": 30, "val": 10.332761795657804}
+{"ts": 1795557793.8020196, "ts_h": "2026-11-24 23:03:13", "event": "ckpt", "run_id": "smoke_smol_tw32", "step": 35, "val": 10.32499306382804}
+{"ts": 1795557798.574965, "ts_h": "2026-11-24 23:03:18", "event": "ckpt", "run_id": "smoke_smol_tw32", "step": 40, "val": 10.296557753551966}
+{"ts": 1795557803.3156428, "ts_h": "2026-11-24 23:03:23", "event": "ckpt", "run_id": "smoke_smol_tw32", "step": 45, "val": 10.292449047044776}
+{"ts": 1795557808.056094, "ts_h": "2026-11-24 23:03:28", "event": "ckpt", "run_id": "smoke_smol_tw32", "step": 50, "val": 10.299743155556163}
+{"ts": 1795557812.8887627, "ts_h": "2026-11-24 23:03:32", "event": "ckpt", "run_id": "smoke_smol_tw32", "step": 55, "val": 10.299816399936018}
+{"ts": 1795557819.1687596, "ts_h": "2026-11-24 23:03:39", "event": "ckpt_final", "run_id": "smoke_smol_tw32", "path": "checkpoints_smoke/smoke_smol_tw32"}
+{"ts": 1795557819.2929792, "ts_h": "2026-11-24 23:03:39", "event": "done", "run_id": "smoke_smol_tw32", "val": 9.265682717557468, "test": 9.273487191255919}
+{"ts": 1795557840.4018204, "ts_h": "2026-11-24 23:04:00", "event": "claimed", "run_id": "gemma3-270m_bf16_seed42"}
+{"ts": 1795557983.2959485, "ts_h": "2026-11-24 23:06:23", "event": "start", "run_id": "gemma3-270m_bf16_seed42", "step": 0}
+{"ts": 1795558178.8565085, "ts_h": "2026-11-24 23:09:38", "event": "ckpt", "run_id": "gemma3-270m_bf16_seed42", "step": 250, "val": 0.8945086943738151}
+{"ts": 1795558366.2126224, "ts_h": "2026-11-24 23:12:46", "event": "ckpt", "run_id": "gemma3-270m_bf16_seed42", "step": 500, "val": 0.7719782045305414}
+{"ts": 1795558581.5233092, "ts_h": "2026-11-24 23:16:21", "event": "ckpt", "run_id": "gemma3-270m_bf16_seed42", "step": 750, "val": 0.6762963017794011}
+{"ts": 1795558790.4495332, "ts_h": "2026-11-24 23:19:50", "event": "ckpt", "run_id": "gemma3-270m_bf16_seed42", "step": 1000, "val": 0.6311752436764679}
+{"ts": 1795559053.1981912, "ts_h": "2026-11-24 23:24:13", "event": "ckpt_final", "run_id": "gemma3-270m_bf16_seed42", "path": "checkpoints/gemma3-270m_bf16_seed42"}
+{"ts": 1795559053.5039785, "ts_h": "2026-11-24 23:24:13", "event": "done", "run_id": "gemma3-270m_bf16_seed42", "val": 0.6357327729419268, "test": 0.6663122930557236}
+{"ts": 1795559072.6952586, "ts_h": "2026-11-24 23:24:32", "event": "claimed", "run_id": "gemma3-270m_ternary_only_seed42"}
+{"ts": 1795559080.7832837, "ts_h": "2026-11-24 23:24:40", "event": "start", "run_id": "gemma3-270m_ternary_only_seed42", "step": 0}
+{"ts": 1795559373.5670319, "ts_h": "2026-11-24 23:29:33", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_seed42", "step": 250, "val": 3.079749504834901}
+{"ts": 1795559654.5317435, "ts_h": "2026-11-24 23:34:14", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_seed42", "step": 500, "val": 2.0316557953462495}
+{"ts": 1795559931.5411289, "ts_h": "2026-11-24 23:38:51", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_seed42", "step": 750, "val": 1.660618588752843}
+{"ts": 1795560210.876059, "ts_h": "2026-11-24 23:43:30", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_seed42", "step": 1000, "val": 1.5817972920636547}
+{"ts": 1795560573.9320188, "ts_h": "2026-11-24 23:49:33", "event": "ckpt_final", "run_id": "gemma3-270m_ternary_only_seed42", "path": "checkpoints/gemma3-270m_ternary_only_seed42"}
+{"ts": 1795560574.1750844, "ts_h": "2026-11-24 23:49:34", "event": "done", "run_id": "gemma3-270m_ternary_only_seed42", "val": 1.4333308585302136, "test": 1.4973904261675652}
+{"ts": 1795560592.6107988, "ts_h": "2026-11-24 23:49:52", "event": "claimed", "run_id": "gemma3-270m_ternary_only_w32_seed42"}
+{"ts": 1795560600.4482496, "ts_h": "2026-11-24 23:50:00", "event": "start", "run_id": "gemma3-270m_ternary_only_w32_seed42", "step": 0}
+{"ts": 1795560883.7388346, "ts_h": "2026-11-24 23:54:43", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_w32_seed42", "step": 250, "val": 2.4736115663957516}
+{"ts": 1795561165.369491, "ts_h": "2026-11-24 23:59:25", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_w32_seed42", "step": 500, "val": 1.8409708542909813}
+{"ts": 1795561446.591233, "ts_h": "2026-11-25 00:04:06", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_w32_seed42", "step": 750, "val": 1.5089518140530431}
+{"ts": 1795561728.6170182, "ts_h": "2026-11-25 00:08:48", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_w32_seed42", "step": 1000, "val": 1.4332064985552406}
+{"ts": 1795562094.3500397, "ts_h": "2026-11-25 00:14:54", "event": "ckpt_final", "run_id": "gemma3-270m_ternary_only_w32_seed42", "path": "checkpoints/gemma3-270m_ternary_only_w32_seed42"}
+{"ts": 1795562094.6019506, "ts_h": "2026-11-25 00:14:54", "event": "done", "run_id": "gemma3-270m_ternary_only_w32_seed42", "val": 1.298976057172123, "test": 1.357422821615735}
+{"ts": 1795562112.6359665, "ts_h": "2026-11-25 00:15:12", "event": "claimed", "run_id": "gemma3-270m_block=32_bits=8_seed42"}
+{"ts": 1795562122.1284738, "ts_h": "2026-11-25 00:15:22", "event": "start", "run_id": "gemma3-270m_block=32_bits=8_seed42", "step": 0}
+{"ts": 1795562550.5019372, "ts_h": "2026-11-25 00:22:30", "event": "ckpt", "run_id": "gemma3-270m_block=32_bits=8_seed42", "step": 250, "val": 4.062139668139061}
+{"ts": 1795562977.8775847, "ts_h": "2026-11-25 00:29:37", "event": "ckpt", "run_id": "gemma3-270m_block=32_bits=8_seed42", "step": 500, "val": 3.034149608030024}
+{"ts": 1795563423.5487473, "ts_h": "2026-11-25 00:37:03", "event": "ckpt", "run_id": "gemma3-270m_block=32_bits=8_seed42", "step": 750, "val": 2.6955942272088627}
+{"ts": 1795563857.524601, "ts_h": "2026-11-25 00:44:17", "event": "ckpt", "run_id": "gemma3-270m_block=32_bits=8_seed42", "step": 1000, "val": 2.6282817610498745}
+{"ts": 1795564388.8693638, "ts_h": "2026-11-25 00:53:08", "event": "ckpt_final", "run_id": "gemma3-270m_block=32_bits=8_seed42", "path": "checkpoints/gemma3-270m_block=32_bits=8_seed42"}
+{"ts": 1795564389.2235959, "ts_h": "2026-11-25 00:53:09", "event": "done", "run_id": "gemma3-270m_block=32_bits=8_seed42", "val": 2.459064495639509, "test": 2.5211831344759843}
+{"ts": 1795564407.6101866, "ts_h": "2026-11-25 00:53:27", "event": "claimed", "run_id": "gemma3-270m_block=32_bits=8_w32_seed42"}
+{"ts": 1795564417.406144, "ts_h": "2026-11-25 00:53:37", "event": "start", "run_id": "gemma3-270m_block=32_bits=8_w32_seed42", "step": 0}
+{"ts": 1795564846.428347, "ts_h": "2026-11-25 01:00:46", "event": "ckpt", "run_id": "gemma3-270m_block=32_bits=8_w32_seed42", "step": 250, "val": 3.9298641973192434}
+{"ts": 1795565274.6988516, "ts_h": "2026-11-25 01:07:54", "event": "ckpt", "run_id": "gemma3-270m_block=32_bits=8_w32_seed42", "step": 500, "val": 2.8179162137536364}
+{"ts": 1795565699.8081532, "ts_h": "2026-11-25 01:14:59", "event": "ckpt", "run_id": "gemma3-270m_block=32_bits=8_w32_seed42", "step": 750, "val": 2.474019097643162}
+{"ts": 1795566123.8146875, "ts_h": "2026-11-25 01:22:03", "event": "ckpt", "run_id": "gemma3-270m_block=32_bits=8_w32_seed42", "step": 1000, "val": 2.400362696632892}
+{"ts": 1795566644.7715003, "ts_h": "2026-11-25 01:30:44", "event": "ckpt_final", "run_id": "gemma3-270m_block=32_bits=8_w32_seed42", "path": "checkpoints/gemma3-270m_block=32_bits=8_w32_seed42"}
+{"ts": 1795566645.0866823, "ts_h": "2026-11-25 01:30:45", "event": "done", "run_id": "gemma3-270m_block=32_bits=8_w32_seed42", "val": 2.238738865430579, "test": 2.3016154039996906}
+{"ts": 1795566663.0572903, "ts_h": "2026-11-25 01:31:03", "event": "claimed", "run_id": "gemma3-270m_block=full_bits=4_seed42"}
+{"ts": 1795566672.6684926, "ts_h": "2026-11-25 01:31:12", "event": "start", "run_id": "gemma3-270m_block=full_bits=4_seed42", "step": 0}
+{"ts": 1795567105.5297434, "ts_h": "2026-11-25 01:38:25", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=4_seed42", "step": 250, "val": 4.9183618563426315}
+{"ts": 1795567539.0705328, "ts_h": "2026-11-25 01:45:39", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=4_seed42", "step": 500, "val": 3.8254214427514173}
+{"ts": 1795567972.2845602, "ts_h": "2026-11-25 01:52:52", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=4_seed42", "step": 750, "val": 3.3456866324338264}
+{"ts": 1795568403.6235387, "ts_h": "2026-11-25 02:00:03", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=4_seed42", "step": 1000, "val": 3.2826238935652032}
+{"ts": 1795568938.87327, "ts_h": "2026-11-25 02:08:58", "event": "ckpt_final", "run_id": "gemma3-270m_block=full_bits=4_seed42", "path": "checkpoints/gemma3-270m_block=full_bits=4_seed42"}
+{"ts": 1795568939.1223416, "ts_h": "2026-11-25 02:08:59", "event": "done", "run_id": "gemma3-270m_block=full_bits=4_seed42", "val": 3.118334739242411, "test": 3.176546494137254}
+{"ts": 1795568958.2868936, "ts_h": "2026-11-25 02:09:18", "event": "claimed", "run_id": "smollm2-135m_bf16_seed42"}
+{"ts": 1795569105.6799777, "ts_h": "2026-11-25 02:11:45", "event": "start", "run_id": "smollm2-135m_bf16_seed42", "step": 0}
+{"ts": 1795569288.5925806, "ts_h": "2026-11-25 02:14:48", "event": "ckpt", "run_id": "smollm2-135m_bf16_seed42", "step": 250, "val": 0.934437139685769}
+{"ts": 1795569470.2048829, "ts_h": "2026-11-25 02:17:50", "event": "ckpt", "run_id": "smollm2-135m_bf16_seed42", "step": 500, "val": 0.8897341803907898}
+{"ts": 1795569653.2972188, "ts_h": "2026-11-25 02:20:53", "event": "ckpt", "run_id": "smollm2-135m_bf16_seed42", "step": 750, "val": 0.8747906233379296}
+{"ts": 1795569835.39124, "ts_h": "2026-11-25 02:23:55", "event": "ckpt", "run_id": "smollm2-135m_bf16_seed42", "step": 1000, "val": 0.8716085720862707}
+{"ts": 1795570048.1446736, "ts_h": "2026-11-25 02:27:28", "event": "ckpt_final", "run_id": "smollm2-135m_bf16_seed42", "path": "checkpoints/smollm2-135m_bf16_seed42"}
+{"ts": 1795570048.3227315, "ts_h": "2026-11-25 02:27:28", "event": "done", "run_id": "smollm2-135m_bf16_seed42", "val": 0.7685447665665309, "test": 0.7946704778934337}
+{"ts": 1795570066.146079, "ts_h": "2026-11-25 02:27:46", "event": "claimed", "run_id": "smollm2-135m_ternary_only_seed42"}
+{"ts": 1795570070.5256853, "ts_h": "2026-11-25 02:27:50", "event": "start", "run_id": "smollm2-135m_ternary_only_seed42", "step": 0}
+{"ts": 1795570405.126529, "ts_h": "2026-11-25 02:33:25", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_seed42", "step": 250, "val": 7.02357887417642}
+{"ts": 1795570762.9664268, "ts_h": "2026-11-25 02:39:22", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_seed42", "step": 500, "val": 6.939238414488818}
+{"ts": 1795571096.2917156, "ts_h": "2026-11-25 02:44:56", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_seed42", "step": 750, "val": 6.92765542009205}
+{"ts": 1795571430.755073, "ts_h": "2026-11-25 02:50:30", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_seed42", "step": 1000, "val": 6.929179284419784}
+{"ts": 1795571839.6997774, "ts_h": "2026-11-25 02:57:19", "event": "ckpt_final", "run_id": "smollm2-135m_ternary_only_seed42", "path": "checkpoints/smollm2-135m_ternary_only_seed42"}
+{"ts": 1795571839.8915472, "ts_h": "2026-11-25 02:57:19", "event": "done", "run_id": "smollm2-135m_ternary_only_seed42", "val": 6.7837264602616845, "test": 6.798971983683743}
+{"ts": 1795571858.0384338, "ts_h": "2026-11-25 02:57:38", "event": "claimed", "run_id": "smollm2-135m_ternary_only_w32_seed42"}
+{"ts": 1795571862.51747, "ts_h": "2026-11-25 02:57:42", "event": "start", "run_id": "smollm2-135m_ternary_only_w32_seed42", "step": 0}
+{"ts": 1795572208.5863588, "ts_h": "2026-11-25 03:03:28", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_w32_seed42", "step": 250, "val": 6.761218818638397}
+{"ts": 1795572554.1760192, "ts_h": "2026-11-25 03:09:14", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_w32_seed42", "step": 500, "val": 6.676613311156946}
+{"ts": 1795572943.6663017, "ts_h": "2026-11-25 03:15:43", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_w32_seed42", "step": 750, "val": 6.670870725704359}
+{"ts": 1795573410.9994478, "ts_h": "2026-11-25 03:23:30", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_w32_seed42", "step": 1000, "val": 6.6682334550749776}
+{"ts": 1795573850.0064158, "ts_h": "2026-11-25 03:30:50", "event": "ckpt_final", "run_id": "smollm2-135m_ternary_only_w32_seed42", "path": "checkpoints/smollm2-135m_ternary_only_w32_seed42"}
+{"ts": 1795573850.3372886, "ts_h": "2026-11-25 03:30:50", "event": "done", "run_id": "smollm2-135m_ternary_only_w32_seed42", "val": 6.542589744928598, "test": 6.5630693584042925}
+{"ts": 1795573868.3600893, "ts_h": "2026-11-25 03:31:08", "event": "claimed", "run_id": "smollm2-135m_block=32_bits=8_seed42"}
+{"ts": 1795573874.9407253, "ts_h": "2026-11-25 03:31:14", "event": "start", "run_id": "smollm2-135m_block=32_bits=8_seed42", "step": 0}
+{"ts": 1795574449.261238, "ts_h": "2026-11-25 03:40:49", "event": "ckpt", "run_id": "smollm2-135m_block=32_bits=8_seed42", "step": 250, "val": 10.747792021399771}
+{"ts": 1795575024.54636, "ts_h": "2026-11-25 03:50:24", "event": "ckpt", "run_id": "smollm2-135m_block=32_bits=8_seed42", "step": 500, "val": 8.897713962004744}
+{"ts": 1795575624.084116, "ts_h": "2026-11-25 04:00:24", "event": "ckpt", "run_id": "smollm2-135m_block=32_bits=8_seed42", "step": 750, "val": 8.641218280749376}
+{"ts": 1795576218.2855494, "ts_h": "2026-11-25 04:10:18", "event": "ckpt", "run_id": "smollm2-135m_block=32_bits=8_seed42", "step": 1000, "val": 8.571765659874002}
+{"ts": 1795576910.6622453, "ts_h": "2026-11-25 04:21:50", "event": "ckpt_final", "run_id": "smollm2-135m_block=32_bits=8_seed42", "path": "checkpoints/smollm2-135m_block=32_bits=8_seed42"}
+{"ts": 1795576910.8316784, "ts_h": "2026-11-25 04:21:50", "event": "done", "run_id": "smollm2-135m_block=32_bits=8_seed42", "val": 8.437630513937345, "test": 8.434548468940468}
+{"ts": 1795576929.657097, "ts_h": "2026-11-25 04:22:09", "event": "claimed", "run_id": "smollm2-135m_block=32_bits=8_w32_seed42"}
+{"ts": 1795576936.0816278, "ts_h": "2026-11-25 04:22:16", "event": "start", "run_id": "smollm2-135m_block=32_bits=8_w32_seed42", "step": 0}
+{"ts": 1795577522.8865714, "ts_h": "2026-11-25 04:32:02", "event": "ckpt", "run_id": "smollm2-135m_block=32_bits=8_w32_seed42", "step": 250, "val": 7.862538676992955}
+{"ts": 1795578106.117736, "ts_h": "2026-11-25 04:41:46", "event": "ckpt", "run_id": "smollm2-135m_block=32_bits=8_w32_seed42", "step": 500, "val": 7.756950817409822}
+{"ts": 1795578685.7253778, "ts_h": "2026-11-25 04:51:25", "event": "ckpt", "run_id": "smollm2-135m_block=32_bits=8_w32_seed42", "step": 750, "val": 7.751764811593295}
+{"ts": 1795579260.8616724, "ts_h": "2026-11-25 05:01:00", "event": "ckpt", "run_id": "smollm2-135m_block=32_bits=8_w32_seed42", "step": 1000, "val": 7.751103961896466}
+{"ts": 1795579938.8533688, "ts_h": "2026-11-25 05:12:18", "event": "ckpt_final", "run_id": "smollm2-135m_block=32_bits=8_w32_seed42", "path": "checkpoints/smollm2-135m_block=32_bits=8_w32_seed42"}
+{"ts": 1795579939.0505173, "ts_h": "2026-11-25 05:12:19", "event": "done", "run_id": "smollm2-135m_block=32_bits=8_w32_seed42", "val": 7.655703248337577, "test": 7.662478650420011}
+{"ts": 1795579956.8785505, "ts_h": "2026-11-25 05:12:36", "event": "claimed", "run_id": "smollm2-135m_block=full_bits=4_seed42"}
+{"ts": 1795579963.488866, "ts_h": "2026-11-25 05:12:43", "event": "start", "run_id": "smollm2-135m_block=full_bits=4_seed42", "step": 0}
+{"ts": 1795580589.872048, "ts_h": "2026-11-25 05:23:09", "event": "ckpt", "run_id": "smollm2-135m_block=full_bits=4_seed42", "step": 250, "val": 11.641414950932806}
+{"ts": 1795581209.461663, "ts_h": "2026-11-25 05:33:29", "event": "ckpt", "run_id": "smollm2-135m_block=full_bits=4_seed42", "step": 500, "val": 11.360356650833113}
+{"ts": 1795588775.4254391, "ts_h": "2026-11-25 07:39:35", "event": "claimed", "run_id": "smollm2-135m_block=full_bits=4_seed42"}
+{"ts": 1795588797.9236639, "ts_h": "2026-11-25 07:39:57", "event": "resume", "run_id": "smollm2-135m_block=full_bits=4_seed42", "step": 500}
+{"ts": 1795589385.4833755, "ts_h": "2026-11-25 07:49:45", "event": "ckpt", "run_id": "smollm2-135m_block=full_bits=4_seed42", "step": 750, "val": 11.301151167287763}
+{"ts": 1795589707.3075843, "ts_h": "2026-11-25 07:55:07", "event": "claimed", "run_id": "smollm2-135m_block=full_bits=4_seed42"}
+{"ts": 1795589717.0595434, "ts_h": "2026-11-25 07:55:17", "event": "resume", "run_id": "smollm2-135m_block=full_bits=4_seed42", "step": 750}
+{"ts": 1795590286.0359702, "ts_h": "2026-11-25 08:04:46", "event": "ckpt", "run_id": "smollm2-135m_block=full_bits=4_seed42", "step": 1000, "val": 11.232479559451537}
+{"ts": 1795592140.2472274, "ts_h": "2026-11-25 08:35:40", "event": "ckpt_final", "run_id": "smollm2-135m_block=full_bits=4_seed42", "path": "checkpoints/smollm2-135m_block=full_bits=4_seed42"}
+{"ts": 1795592140.451357, "ts_h": "2026-11-25 08:35:40", "event": "done", "run_id": "smollm2-135m_block=full_bits=4_seed42", "val": 11.248875120841612, "test": 11.241149396404703}
+{"ts": 1795592159.4126658, "ts_h": "2026-11-25 08:35:59", "event": "claimed", "run_id": "gemma3-270m_bf16_seed43"}
+{"ts": 1795592166.959893, "ts_h": "2026-11-25 08:36:06", "event": "start", "run_id": "gemma3-270m_bf16_seed43", "step": 0}
+{"ts": 1795592347.8263512, "ts_h": "2026-11-25 08:39:07", "event": "ckpt", "run_id": "gemma3-270m_bf16_seed43", "step": 250, "val": 0.9063264857229997}
+{"ts": 1795592527.2319398, "ts_h": "2026-11-25 08:42:07", "event": "ckpt", "run_id": "gemma3-270m_bf16_seed43", "step": 500, "val": 0.770608141806676}
+{"ts": 1795592705.7930493, "ts_h": "2026-11-25 08:45:05", "event": "ckpt", "run_id": "gemma3-270m_bf16_seed43", "step": 750, "val": 0.6522647747883331}
+{"ts": 1795592885.4332166, "ts_h": "2026-11-25 08:48:05", "event": "ckpt", "run_id": "gemma3-270m_bf16_seed43", "step": 1000, "val": 0.6198130971154338}
+{"ts": 1795593115.693965, "ts_h": "2026-11-25 08:51:55", "event": "ckpt_final", "run_id": "gemma3-270m_bf16_seed43", "path": "checkpoints/gemma3-270m_bf16_seed43"}
+{"ts": 1795593115.9416542, "ts_h": "2026-11-25 08:51:55", "event": "done", "run_id": "gemma3-270m_bf16_seed43", "val": 0.6347053635461875, "test": 0.6650938263744534}
+{"ts": 1795593134.391748, "ts_h": "2026-11-25 08:52:14", "event": "claimed", "run_id": "gemma3-270m_ternary_only_seed43"}
+{"ts": 1795593141.9920855, "ts_h": "2026-11-25 08:52:21", "event": "start", "run_id": "gemma3-270m_ternary_only_seed43", "step": 0}
+{"ts": 1795593417.2745183, "ts_h": "2026-11-25 08:56:57", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_seed43", "step": 250, "val": 3.221182534973093}
+{"ts": 1795593690.001206, "ts_h": "2026-11-25 09:01:30", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_seed43", "step": 500, "val": 2.048008761947078}
+{"ts": 1795593970.7078924, "ts_h": "2026-11-25 09:06:10", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_seed43", "step": 750, "val": 1.6598436292294563}
+{"ts": 1795593998.2967393, "ts_h": "2026-11-25 09:06:38", "event": "claimed", "run_id": "gemma3-270m_ternary_only_seed43"}
+{"ts": 1795594007.268737, "ts_h": "2026-11-25 09:06:47", "event": "resume", "run_id": "gemma3-270m_ternary_only_seed43", "step": 750}
+{"ts": 1795594140.0852077, "ts_h": "2026-11-25 09:09:00", "event": "claimed", "run_id": "gemma3-270m_block=full_bits=8_seed42"}
+{"ts": 1795594150.0696754, "ts_h": "2026-11-25 09:09:10", "event": "start", "run_id": "gemma3-270m_block=full_bits=8_seed42", "step": 0}
+{"ts": 1795594297.0238543, "ts_h": "2026-11-25 09:11:37", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_seed43", "step": 1000, "val": 1.5961892982526726}
+{"ts": 1795594583.9470654, "ts_h": "2026-11-25 09:16:23", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=8_seed42", "step": 250, "val": 4.076044571644439}
+{"ts": 1795595017.862444, "ts_h": "2026-11-25 09:23:37", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=8_seed42", "step": 500, "val": 3.0466063261424856}
+{"ts": 1795595327.8578532, "ts_h": "2026-11-25 09:28:47", "event": "ckpt_final", "run_id": "gemma3-270m_ternary_only_seed43", "path": "checkpoints/gemma3-270m_ternary_only_seed43"}
+{"ts": 1795595328.5586739, "ts_h": "2026-11-25 09:28:48", "event": "done", "run_id": "gemma3-270m_ternary_only_seed43", "val": 1.4529135945063998, "test": 1.5183466376105252}
+{"ts": 1795595346.7764103, "ts_h": "2026-11-25 09:29:06", "event": "claimed", "run_id": "gemma3-270m_ternary_only_w32_seed43"}
+{"ts": 1795595354.5615265, "ts_h": "2026-11-25 09:29:14", "event": "start", "run_id": "gemma3-270m_ternary_only_w32_seed43", "step": 0}
+{"ts": 1795595453.250984, "ts_h": "2026-11-25 09:30:53", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=8_seed42", "step": 750, "val": 2.708032067880849}
+{"ts": 1795595661.244593, "ts_h": "2026-11-25 09:34:21", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_w32_seed43", "step": 250, "val": 2.589528422817804}
+{"ts": 1795595888.3608007, "ts_h": "2026-11-25 09:38:08", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=8_seed42", "step": 1000, "val": 2.6404173092832712}
+{"ts": 1795595971.048074, "ts_h": "2026-11-25 09:39:31", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_w32_seed43", "step": 500, "val": 1.8173170387331796}
+{"ts": 1795596276.4661584, "ts_h": "2026-11-25 09:44:36", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_w32_seed43", "step": 750, "val": 1.483020098359584}
+{"ts": 1795596444.4508913, "ts_h": "2026-11-25 09:47:24", "event": "ckpt_final", "run_id": "gemma3-270m_block=full_bits=8_seed42", "path": "checkpoints/gemma3-270m_block=full_bits=8_seed42"}
+{"ts": 1795596445.1527574, "ts_h": "2026-11-25 09:47:25", "event": "done", "run_id": "gemma3-270m_block=full_bits=8_seed42", "val": 2.4756372135518006, "test": 2.5392466807025635}
+{"ts": 1795596464.6413674, "ts_h": "2026-11-25 09:47:44", "event": "claimed", "run_id": "smollm2-135m_block=full_bits=8_seed42"}
+{"ts": 1795596471.8491511, "ts_h": "2026-11-25 09:47:51", "event": "start", "run_id": "smollm2-135m_block=full_bits=8_seed42", "step": 0}
+{"ts": 1795596585.2982044, "ts_h": "2026-11-25 09:49:45", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_w32_seed43", "step": 1000, "val": 1.4099659881062445}
+{"ts": 1795596978.4472988, "ts_h": "2026-11-25 09:56:18", "event": "ckpt_final", "run_id": "gemma3-270m_ternary_only_w32_seed43", "path": "checkpoints/gemma3-270m_ternary_only_w32_seed43"}
+{"ts": 1795596979.176326, "ts_h": "2026-11-25 09:56:19", "event": "done", "run_id": "gemma3-270m_ternary_only_w32_seed43", "val": 1.290271755063766, "test": 1.349098531429927}
+{"ts": 1795596999.8835564, "ts_h": "2026-11-25 09:56:39", "event": "claimed", "run_id": "gemma3-270m_block=32_bits=8_seed43"}
+{"ts": 1795597009.521565, "ts_h": "2026-11-25 09:56:49", "event": "start", "run_id": "gemma3-270m_block=32_bits=8_seed43", "step": 0}
+{"ts": 1795597022.0769148, "ts_h": "2026-11-25 09:57:02", "event": "ckpt", "run_id": "smollm2-135m_block=full_bits=8_seed42", "step": 250, "val": 9.699823015079998}
+{"ts": 1795597432.6480696, "ts_h": "2026-11-25 10:03:52", "event": "ckpt", "run_id": "gemma3-270m_block=32_bits=8_seed43", "step": 250, "val": 4.022132937721089}
+{"ts": 1795597578.0447073, "ts_h": "2026-11-25 10:06:18", "event": "ckpt", "run_id": "smollm2-135m_block=full_bits=8_seed42", "step": 500, "val": 8.51610562923492}
+{"ts": 1795597857.975588, "ts_h": "2026-11-25 10:10:57", "event": "ckpt", "run_id": "gemma3-270m_block=32_bits=8_seed43", "step": 500, "val": 2.9982298854267744}
+{"ts": 1795598134.6432464, "ts_h": "2026-11-25 10:15:34", "event": "ckpt", "run_id": "smollm2-135m_block=full_bits=8_seed42", "step": 750, "val": 8.620596732083932}
+{"ts": 1795598281.2142673, "ts_h": "2026-11-25 10:18:01", "event": "ckpt", "run_id": "gemma3-270m_block=32_bits=8_seed43", "step": 750, "val": 2.667425150548264}
+{"ts": 1795598684.85661, "ts_h": "2026-11-25 10:24:44", "event": "ckpt", "run_id": "smollm2-135m_block=full_bits=8_seed42", "step": 1000, "val": 8.607457265699127}
+{"ts": 1795598703.6117637, "ts_h": "2026-11-25 10:25:03", "event": "ckpt", "run_id": "gemma3-270m_block=32_bits=8_seed43", "step": 1000, "val": 2.6023737259172934}
+{"ts": 1795599236.7878788, "ts_h": "2026-11-25 10:33:56", "event": "ckpt_final", "run_id": "gemma3-270m_block=32_bits=8_seed43", "path": "checkpoints/gemma3-270m_block=32_bits=8_seed43"}
+{"ts": 1795599237.4661763, "ts_h": "2026-11-25 10:33:57", "event": "done", "run_id": "gemma3-270m_block=32_bits=8_seed43", "val": 2.440258450507564, "test": 2.5017295953652354}
+{"ts": 1795599257.5445278, "ts_h": "2026-11-25 10:34:17", "event": "claimed", "run_id": "gemma3-270m_block=32_bits=8_w32_seed43"}
+{"ts": 1795599270.503887, "ts_h": "2026-11-25 10:34:30", "event": "start", "run_id": "gemma3-270m_block=32_bits=8_w32_seed43", "step": 0}
+{"ts": 1795599344.2416391, "ts_h": "2026-11-25 10:35:44", "event": "ckpt_final", "run_id": "smollm2-135m_block=full_bits=8_seed42", "path": "checkpoints/smollm2-135m_block=full_bits=8_seed42"}
+{"ts": 1795599344.5775058, "ts_h": "2026-11-25 10:35:44", "event": "done", "run_id": "smollm2-135m_block=full_bits=8_seed42", "val": 8.564072060933057, "test": 8.5671109530129}
+{"ts": 1795599364.7625465, "ts_h": "2026-11-25 10:36:04", "event": "claimed", "run_id": "olmo2-1b_block=full_bits=8_seed42"}
+{"ts": 1795599396.7039738, "ts_h": "2026-11-25 10:36:36", "event": "start", "run_id": "olmo2-1b_block=full_bits=8_seed42", "step": 0}
+{"ts": 1795599801.0724006, "ts_h": "2026-11-25 10:43:21", "event": "ckpt", "run_id": "gemma3-270m_block=32_bits=8_w32_seed43", "step": 250, "val": 3.9987305153311414}
+{"ts": 1795600091.0687265, "ts_h": "2026-11-25 10:48:11", "event": "ckpt", "run_id": "olmo2-1b_block=full_bits=8_seed42", "step": 250, "val": 2.1564534722311937}
+{"ts": 1795600306.311782, "ts_h": "2026-11-25 10:51:46", "event": "ckpt", "run_id": "gemma3-270m_block=32_bits=8_w32_seed43", "step": 500, "val": 2.827305755612744}
+{"ts": 1795600782.1505682, "ts_h": "2026-11-25 10:59:42", "event": "ckpt", "run_id": "olmo2-1b_block=full_bits=8_seed42", "step": 500, "val": 1.5927990697604728}
+{"ts": 1795600817.2011278, "ts_h": "2026-11-25 11:00:17", "event": "ckpt", "run_id": "gemma3-270m_block=32_bits=8_w32_seed43", "step": 750, "val": 2.4638273826050745}
+{"ts": 1795601330.3704178, "ts_h": "2026-11-25 11:08:50", "event": "ckpt", "run_id": "gemma3-270m_block=32_bits=8_w32_seed43", "step": 1000, "val": 2.392318481743094}
+{"ts": 1795601472.7412925, "ts_h": "2026-11-25 11:11:12", "event": "ckpt", "run_id": "olmo2-1b_block=full_bits=8_seed42", "step": 750, "val": 1.354607547017935}
+{"ts": 1795601974.7496288, "ts_h": "2026-11-25 11:19:34", "event": "ckpt_final", "run_id": "gemma3-270m_block=32_bits=8_w32_seed43", "path": "checkpoints/gemma3-270m_block=32_bits=8_w32_seed43"}
+{"ts": 1795601975.5585127, "ts_h": "2026-11-25 11:19:35", "event": "done", "run_id": "gemma3-270m_block=32_bits=8_w32_seed43", "val": 2.238630153520919, "test": 2.3008604093519596}
+{"ts": 1795601996.168494, "ts_h": "2026-11-25 11:19:56", "event": "claimed", "run_id": "gemma3-270m_block=full_bits=4_seed43"}
+{"ts": 1795602006.6485941, "ts_h": "2026-11-25 11:20:06", "event": "start", "run_id": "gemma3-270m_block=full_bits=4_seed43", "step": 0}
+{"ts": 1795602158.5836546, "ts_h": "2026-11-25 11:22:38", "event": "ckpt", "run_id": "olmo2-1b_block=full_bits=8_seed42", "step": 1000, "val": 1.3411291941156989}
+{"ts": 1795602471.1899433, "ts_h": "2026-11-25 11:27:51", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=4_seed43", "step": 250, "val": 4.916537342956563}
+{"ts": 1795602938.775324, "ts_h": "2026-11-25 11:35:38", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=4_seed43", "step": 500, "val": 3.758034661258372}
+{"ts": 1795602977.811468, "ts_h": "2026-11-25 11:36:17", "event": "ckpt_final", "run_id": "olmo2-1b_block=full_bits=8_seed42", "path": "checkpoints/olmo2-1b_block=full_bits=8_seed42"}
+{"ts": 1795602978.5863569, "ts_h": "2026-11-25 11:36:18", "event": "done", "run_id": "olmo2-1b_block=full_bits=8_seed42", "val": 1.2653000254872178, "test": 1.317375665110645}
+{"ts": 1795602999.460664, "ts_h": "2026-11-25 11:36:39", "event": "claimed", "run_id": "olmo2-1b_bf16_seed42"}
+{"ts": 1795603024.1485631, "ts_h": "2026-11-25 11:37:04", "event": "start", "run_id": "olmo2-1b_bf16_seed42", "step": 0}
+{"ts": 1795603299.7236984, "ts_h": "2026-11-25 11:41:39", "event": "ckpt", "run_id": "olmo2-1b_bf16_seed42", "step": 250, "val": 0.7238411930624893}
+{"ts": 1795603426.2203271, "ts_h": "2026-11-25 11:43:46", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=4_seed43", "step": 750, "val": 3.316708213088741}
+{"ts": 1795603574.802623, "ts_h": "2026-11-25 11:46:14", "event": "ckpt", "run_id": "olmo2-1b_bf16_seed42", "step": 500, "val": 0.6328483423956923}
+{"ts": 1795603849.6960776, "ts_h": "2026-11-25 11:50:49", "event": "ckpt", "run_id": "olmo2-1b_bf16_seed42", "step": 750, "val": 0.5428788350409766}
+{"ts": 1795603899.8934891, "ts_h": "2026-11-25 11:51:39", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=4_seed43", "step": 1000, "val": 3.2564664142096076}
+{"ts": 1795604124.3883784, "ts_h": "2026-11-25 11:55:24", "event": "ckpt", "run_id": "olmo2-1b_bf16_seed42", "step": 1000, "val": 0.5073977307295918}
+{"ts": 1795604498.491784, "ts_h": "2026-11-25 12:01:38", "event": "ckpt_final", "run_id": "olmo2-1b_bf16_seed42", "path": "checkpoints/olmo2-1b_bf16_seed42"}
+{"ts": 1795604499.302052, "ts_h": "2026-11-25 12:01:39", "event": "done", "run_id": "olmo2-1b_bf16_seed42", "val": 0.5461984582764174, "test": 0.5660854072222695}
+{"ts": 1795604511.2955718, "ts_h": "2026-11-25 12:01:51", "event": "ckpt_final", "run_id": "gemma3-270m_block=full_bits=4_seed43", "path": "checkpoints/gemma3-270m_block=full_bits=4_seed43"}
+{"ts": 1795604512.0987751, "ts_h": "2026-11-25 12:01:52", "event": "done", "run_id": "gemma3-270m_block=full_bits=4_seed43", "val": 3.0936820975887227, "test": 3.1553953141118596}
+{"ts": 1795604532.9136932, "ts_h": "2026-11-25 12:02:12", "event": "claimed", "run_id": "gemma3-270m_bf16_seed44"}
+{"ts": 1795604540.8248312, "ts_h": "2026-11-25 12:02:20", "event": "start", "run_id": "gemma3-270m_bf16_seed44", "step": 0}
+{"ts": 1795604718.2787907, "ts_h": "2026-11-25 12:05:18", "event": "ckpt", "run_id": "gemma3-270m_bf16_seed44", "step": 250, "val": 0.9022446721112691}
+{"ts": 1795604895.06395, "ts_h": "2026-11-25 12:08:15", "event": "ckpt", "run_id": "gemma3-270m_bf16_seed44", "step": 500, "val": 0.7770632601613747}
+{"ts": 1795605069.0334907, "ts_h": "2026-11-25 12:11:09", "event": "ckpt", "run_id": "gemma3-270m_bf16_seed44", "step": 750, "val": 0.6521217247430876}
+{"ts": 1795605243.0349443, "ts_h": "2026-11-25 12:14:03", "event": "ckpt", "run_id": "gemma3-270m_bf16_seed44", "step": 1000, "val": 0.6167486642491351}
+{"ts": 1795605464.2252345, "ts_h": "2026-11-25 12:17:44", "event": "ckpt_final", "run_id": "gemma3-270m_bf16_seed44", "path": "checkpoints/gemma3-270m_bf16_seed44"}
+{"ts": 1795605464.7888243, "ts_h": "2026-11-25 12:17:44", "event": "done", "run_id": "gemma3-270m_bf16_seed44", "val": 0.635127378586627, "test": 0.6658183103121232}
+{"ts": 1795605486.2157345, "ts_h": "2026-11-25 12:18:06", "event": "claimed", "run_id": "gemma3-270m_ternary_only_seed44"}
+{"ts": 1795605493.9265556, "ts_h": "2026-11-25 12:18:13", "event": "start", "run_id": "gemma3-270m_ternary_only_seed44", "step": 0}
+{"ts": 1795605766.6375725, "ts_h": "2026-11-25 12:22:46", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_seed44", "step": 250, "val": 3.1007869907321903}
+{"ts": 1795606037.1037722, "ts_h": "2026-11-25 12:27:17", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_seed44", "step": 500, "val": 2.0379236017329996}
+{"ts": 1795606306.1793263, "ts_h": "2026-11-25 12:31:46", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_seed44", "step": 750, "val": 1.6405566526920607}
+{"ts": 1795606572.788552, "ts_h": "2026-11-25 12:36:12", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_seed44", "step": 1000, "val": 1.5684839658496934}
+{"ts": 1795606917.6198928, "ts_h": "2026-11-25 12:41:57", "event": "ckpt_final", "run_id": "gemma3-270m_ternary_only_seed44", "path": "checkpoints/gemma3-270m_ternary_only_seed44"}
+{"ts": 1795606918.245077, "ts_h": "2026-11-25 12:41:58", "event": "done", "run_id": "gemma3-270m_ternary_only_seed44", "val": 1.4311218784411819, "test": 1.4950290930227945}
+{"ts": 1795606936.6116953, "ts_h": "2026-11-25 12:42:16", "event": "claimed", "run_id": "gemma3-270m_ternary_only_w32_seed44"}
+{"ts": 1795606944.5936108, "ts_h": "2026-11-25 12:42:24", "event": "start", "run_id": "gemma3-270m_ternary_only_w32_seed44", "step": 0}
+{"ts": 1795607247.2339952, "ts_h": "2026-11-25 12:47:27", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_w32_seed44", "step": 250, "val": 2.4996620822898294}
+{"ts": 1795607546.0237448, "ts_h": "2026-11-25 12:52:26", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_w32_seed44", "step": 500, "val": 1.8314127908066378}
+{"ts": 1795607848.8984246, "ts_h": "2026-11-25 12:57:28", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_w32_seed44", "step": 750, "val": 1.4787441849405611}
+{"ts": 1795608140.76827, "ts_h": "2026-11-25 13:02:20", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_w32_seed44", "step": 1000, "val": 1.4137120606169895}
+{"ts": 1795608516.8608522, "ts_h": "2026-11-25 13:08:36", "event": "ckpt_final", "run_id": "gemma3-270m_ternary_only_w32_seed44", "path": "checkpoints/gemma3-270m_ternary_only_w32_seed44"}
+{"ts": 1795608517.7462401, "ts_h": "2026-11-25 13:08:37", "event": "done", "run_id": "gemma3-270m_ternary_only_w32_seed44", "val": 1.2949785413805464, "test": 1.3548800776138494}
+{"ts": 1795608541.0753267, "ts_h": "2026-11-25 13:09:01", "event": "claimed", "run_id": "gemma3-270m_block=32_bits=8_seed44"}
+{"ts": 1795608550.963417, "ts_h": "2026-11-25 13:09:10", "event": "start", "run_id": "gemma3-270m_block=32_bits=8_seed44", "step": 0}
+{"ts": 1795608960.1959798, "ts_h": "2026-11-25 13:16:00", "event": "ckpt", "run_id": "gemma3-270m_block=32_bits=8_seed44", "step": 250, "val": 4.084125663917662}
+{"ts": 1795609367.6524565, "ts_h": "2026-11-25 13:22:47", "event": "ckpt", "run_id": "gemma3-270m_block=32_bits=8_seed44", "step": 500, "val": 3.0375403925154427}
+{"ts": 1795609774.7571404, "ts_h": "2026-11-25 13:29:34", "event": "ckpt", "run_id": "gemma3-270m_block=32_bits=8_seed44", "step": 750, "val": 2.6796067672868045}
+{"ts": 1795610183.4933681, "ts_h": "2026-11-25 13:36:23", "event": "ckpt", "run_id": "gemma3-270m_block=32_bits=8_seed44", "step": 1000, "val": 2.610538461006077}
+{"ts": 1795610692.9714222, "ts_h": "2026-11-25 13:44:52", "event": "ckpt_final", "run_id": "gemma3-270m_block=32_bits=8_seed44", "path": "checkpoints/gemma3-270m_block=32_bits=8_seed44"}
+{"ts": 1795610693.8602707, "ts_h": "2026-11-25 13:44:53", "event": "done", "run_id": "gemma3-270m_block=32_bits=8_seed44", "val": 2.4523563865496474, "test": 2.5136427024036565}
+{"ts": 1795610712.8150585, "ts_h": "2026-11-25 13:45:12", "event": "claimed", "run_id": "gemma3-270m_block=32_bits=8_w32_seed44"}
+{"ts": 1795610723.40971, "ts_h": "2026-11-25 13:45:23", "event": "start", "run_id": "gemma3-270m_block=32_bits=8_w32_seed44", "step": 0}
+{"ts": 1795611164.7388237, "ts_h": "2026-11-25 13:52:44", "event": "ckpt", "run_id": "gemma3-270m_block=32_bits=8_w32_seed44", "step": 250, "val": 3.9860572449420215}
+{"ts": 1795611602.996773, "ts_h": "2026-11-25 14:00:02", "event": "ckpt", "run_id": "gemma3-270m_block=32_bits=8_w32_seed44", "step": 500, "val": 2.8481173997205262}
+{"ts": 1795612044.3316793, "ts_h": "2026-11-25 14:07:24", "event": "ckpt", "run_id": "gemma3-270m_block=32_bits=8_w32_seed44", "step": 750, "val": 2.472729195520462}
+{"ts": 1795612486.9303534, "ts_h": "2026-11-25 14:14:46", "event": "ckpt", "run_id": "gemma3-270m_block=32_bits=8_w32_seed44", "step": 1000, "val": 2.406892841702568}
+{"ts": 1795613032.9290028, "ts_h": "2026-11-25 14:23:52", "event": "ckpt_final", "run_id": "gemma3-270m_block=32_bits=8_w32_seed44", "path": "checkpoints/gemma3-270m_block=32_bits=8_w32_seed44"}
+{"ts": 1795613033.6609187, "ts_h": "2026-11-25 14:23:53", "event": "done", "run_id": "gemma3-270m_block=32_bits=8_w32_seed44", "val": 2.252311019295335, "test": 2.3132455168556367}
+{"ts": 1795613052.227214, "ts_h": "2026-11-25 14:24:12", "event": "claimed", "run_id": "gemma3-270m_block=full_bits=4_seed44"}
+{"ts": 1795613062.4497187, "ts_h": "2026-11-25 14:24:22", "event": "start", "run_id": "gemma3-270m_block=full_bits=4_seed44", "step": 0}
+{"ts": 1795613501.6336465, "ts_h": "2026-11-25 14:31:41", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=4_seed44", "step": 250, "val": 4.893782235232683}
+{"ts": 1795613936.8069506, "ts_h": "2026-11-25 14:38:56", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=4_seed44", "step": 500, "val": 3.730662555825625}
+{"ts": 1795614374.5253086, "ts_h": "2026-11-25 14:46:14", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=4_seed44", "step": 750, "val": 3.294592541467478}
+{"ts": 1795614811.754123, "ts_h": "2026-11-25 14:53:31", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=4_seed44", "step": 1000, "val": 3.235499879905461}
+{"ts": 1795615363.3388844, "ts_h": "2026-11-25 15:02:43", "event": "ckpt_final", "run_id": "gemma3-270m_block=full_bits=4_seed44", "path": "checkpoints/gemma3-270m_block=full_bits=4_seed44"}
+{"ts": 1795615364.052654, "ts_h": "2026-11-25 15:02:44", "event": "done", "run_id": "gemma3-270m_block=full_bits=4_seed44", "val": 3.06792461805389, "test": 3.1286032216195756}
+{"ts": 1795615385.0768666, "ts_h": "2026-11-25 15:03:05", "event": "claimed", "run_id": "smollm2-135m_bf16_seed43"}
+{"ts": 1795615389.9490762, "ts_h": "2026-11-25 15:03:09", "event": "start", "run_id": "smollm2-135m_bf16_seed43", "step": 0}
+{"ts": 1795615575.7670977, "ts_h": "2026-11-25 15:06:15", "event": "ckpt", "run_id": "smollm2-135m_bf16_seed43", "step": 250, "val": 0.9353232292377783}
+{"ts": 1795615759.1545432, "ts_h": "2026-11-25 15:09:19", "event": "ckpt", "run_id": "smollm2-135m_bf16_seed43", "step": 500, "val": 0.8874472452630703}
+{"ts": 1795615944.935069, "ts_h": "2026-11-25 15:12:24", "event": "ckpt", "run_id": "smollm2-135m_bf16_seed43", "step": 750, "val": 0.8728350043275156}
+{"ts": 1795616130.214128, "ts_h": "2026-11-25 15:15:30", "event": "ckpt", "run_id": "smollm2-135m_bf16_seed43", "step": 1000, "val": 0.870151814324142}
+{"ts": 1795616344.5009747, "ts_h": "2026-11-25 15:19:04", "event": "ckpt_final", "run_id": "smollm2-135m_bf16_seed43", "path": "checkpoints/smollm2-135m_bf16_seed43"}
+{"ts": 1795616345.19558, "ts_h": "2026-11-25 15:19:05", "event": "done", "run_id": "smollm2-135m_bf16_seed43", "val": 0.7693715151484255, "test": 0.7951864540546155}
+{"ts": 1795616363.8446677, "ts_h": "2026-11-25 15:19:23", "event": "claimed", "run_id": "smollm2-135m_ternary_only_seed43"}
+{"ts": 1795616368.4493687, "ts_h": "2026-11-25 15:19:28", "event": "start", "run_id": "smollm2-135m_ternary_only_seed43", "step": 0}
+{"ts": 1795616703.4871726, "ts_h": "2026-11-25 15:25:03", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_seed43", "step": 250, "val": 6.972792195103335}
+{"ts": 1795617035.8715165, "ts_h": "2026-11-25 15:30:35", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_seed43", "step": 500, "val": 6.91338174061344}
+{"ts": 1795617374.4898386, "ts_h": "2026-11-25 15:36:14", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_seed43", "step": 750, "val": 6.90827832298177}
+{"ts": 1795617705.9870653, "ts_h": "2026-11-25 15:41:45", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_seed43", "step": 1000, "val": 6.907263670837911}
+{"ts": 1795618110.979494, "ts_h": "2026-11-25 15:48:30", "event": "ckpt_final", "run_id": "smollm2-135m_ternary_only_seed43", "path": "checkpoints/smollm2-135m_ternary_only_seed43"}
+{"ts": 1795618111.2031662, "ts_h": "2026-11-25 15:48:31", "event": "done", "run_id": "smollm2-135m_ternary_only_seed43", "val": 6.775498520489266, "test": 6.789342319457017}
+{"ts": 1795618130.3520126, "ts_h": "2026-11-25 15:48:50", "event": "claimed", "run_id": "smollm2-135m_ternary_only_w32_seed43"}
+{"ts": 1795618134.728744, "ts_h": "2026-11-25 15:48:54", "event": "start", "run_id": "smollm2-135m_ternary_only_w32_seed43", "step": 0}
+{"ts": 1795618485.452799, "ts_h": "2026-11-25 15:54:45", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_w32_seed43", "step": 250, "val": 6.735586427560034}
+{"ts": 1795618829.5212781, "ts_h": "2026-11-25 16:00:29", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_w32_seed43", "step": 500, "val": 6.65832750172391}
+{"ts": 1795619171.918751, "ts_h": "2026-11-25 16:06:11", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_w32_seed43", "step": 750, "val": 6.651146729887504}
+{"ts": 1795619513.2431822, "ts_h": "2026-11-25 16:11:53", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_w32_seed43", "step": 1000, "val": 6.649061428465192}
+{"ts": 1795619931.2544482, "ts_h": "2026-11-25 16:18:51", "event": "ckpt_final", "run_id": "smollm2-135m_ternary_only_w32_seed43", "path": "checkpoints/smollm2-135m_ternary_only_w32_seed43"}
+{"ts": 1795619931.5324295, "ts_h": "2026-11-25 16:18:51", "event": "done", "run_id": "smollm2-135m_ternary_only_w32_seed43", "val": 6.525205934214498, "test": 6.545313024105981}
+{"ts": 1795619949.2040725, "ts_h": "2026-11-25 16:19:09", "event": "claimed", "run_id": "smollm2-135m_block=32_bits=8_seed43"}
+{"ts": 1795619955.813874, "ts_h": "2026-11-25 16:19:15", "event": "start", "run_id": "smollm2-135m_block=32_bits=8_seed43", "step": 0}
+{"ts": 1795620543.3435156, "ts_h": "2026-11-25 16:29:03", "event": "ckpt", "run_id": "smollm2-135m_block=32_bits=8_seed43", "step": 250, "val": 9.266015773470322}
+{"ts": 1795621126.5911396, "ts_h": "2026-11-25 16:38:46", "event": "ckpt", "run_id": "smollm2-135m_block=32_bits=8_seed43", "step": 500, "val": 8.6109311998575}
+{"ts": 1795621712.4755504, "ts_h": "2026-11-25 16:48:32", "event": "ckpt", "run_id": "smollm2-135m_block=32_bits=8_seed43", "step": 750, "val": 8.643552288864598}
+{"ts": 1795622294.0723548, "ts_h": "2026-11-25 16:58:14", "event": "ckpt", "run_id": "smollm2-135m_block=32_bits=8_seed43", "step": 1000, "val": 8.886084421841186}
+{"ts": 1795622981.9459033, "ts_h": "2026-11-25 17:09:41", "event": "ckpt_final", "run_id": "smollm2-135m_block=32_bits=8_seed43", "path": "checkpoints/smollm2-135m_block=32_bits=8_seed43"}
+{"ts": 1795622982.1841707, "ts_h": "2026-11-25 17:09:42", "event": "done", "run_id": "smollm2-135m_block=32_bits=8_seed43", "val": 8.7430114586217, "test": 8.734183063597062}
+{"ts": 1795623001.128774, "ts_h": "2026-11-25 17:10:01", "event": "claimed", "run_id": "smollm2-135m_block=32_bits=8_w32_seed43"}
+{"ts": 1795623008.6076121, "ts_h": "2026-11-25 17:10:08", "event": "start", "run_id": "smollm2-135m_block=32_bits=8_w32_seed43", "step": 0}
+{"ts": 1795623600.4861174, "ts_h": "2026-11-25 17:20:00", "event": "ckpt", "run_id": "smollm2-135m_block=32_bits=8_w32_seed43", "step": 250, "val": 7.849498211111511}
+{"ts": 1795624188.122769, "ts_h": "2026-11-25 17:29:48", "event": "ckpt", "run_id": "smollm2-135m_block=32_bits=8_w32_seed43", "step": 500, "val": 7.780864941877414}
+{"ts": 1795624776.7226164, "ts_h": "2026-11-25 17:39:36", "event": "ckpt", "run_id": "smollm2-135m_block=32_bits=8_w32_seed43", "step": 750, "val": 7.774065707661134}
+{"ts": 1795625374.0431597, "ts_h": "2026-11-25 17:49:34", "event": "ckpt", "run_id": "smollm2-135m_block=32_bits=8_w32_seed43", "step": 1000, "val": 7.775850297848938}
+{"ts": 1795625833.1369634, "ts_h": "2026-11-25 17:57:13", "event": "claimed", "run_id": "smollm2-360m_bf16_seed42"}
+{"ts": 1795625978.891928, "ts_h": "2026-11-25 17:59:38", "event": "start", "run_id": "smollm2-360m_bf16_seed42", "step": 0}
+{"ts": 1795626179.3751786, "ts_h": "2026-11-25 18:02:59", "event": "ckpt", "run_id": "smollm2-360m_bf16_seed42", "step": 250, "val": 0.7420645604298712}
+{"ts": 1795626379.318624, "ts_h": "2026-11-25 18:06:19", "event": "ckpt", "run_id": "smollm2-360m_bf16_seed42", "step": 500, "val": 0.7052127005505863}
+{"ts": 1795626579.257085, "ts_h": "2026-11-25 18:09:39", "event": "ckpt", "run_id": "smollm2-360m_bf16_seed42", "step": 750, "val": 0.6916138396023728}
+{"ts": 1795626783.307264, "ts_h": "2026-11-25 18:13:03", "event": "ckpt", "run_id": "smollm2-360m_bf16_seed42", "step": 1000, "val": 0.6879498611857117}
+{"ts": 1795627036.7645094, "ts_h": "2026-11-25 18:17:16", "event": "ckpt_final", "run_id": "smollm2-360m_bf16_seed42", "path": "checkpoints/smollm2-360m_bf16_seed42"}
+{"ts": 1795627037.1976526, "ts_h": "2026-11-25 18:17:17", "event": "done", "run_id": "smollm2-360m_bf16_seed42", "val": 0.5979541643764168, "test": 0.619269600683544}
+{"ts": 1795627057.075616, "ts_h": "2026-11-25 18:17:37", "event": "claimed", "run_id": "smollm2-360m_ternary_only_seed42"}
+{"ts": 1795627061.7910466, "ts_h": "2026-11-25 18:17:41", "event": "start", "run_id": "smollm2-360m_ternary_only_seed42", "step": 0}
+{"ts": 1795627425.1190388, "ts_h": "2026-11-25 18:23:45", "event": "ckpt", "run_id": "smollm2-360m_ternary_only_seed42", "step": 250, "val": 7.00608092533411}
+{"ts": 1795627788.193351, "ts_h": "2026-11-25 18:29:48", "event": "ckpt", "run_id": "smollm2-360m_ternary_only_seed42", "step": 500, "val": 6.895136934164927}
+{"ts": 1795628148.796827, "ts_h": "2026-11-25 18:35:48", "event": "ckpt", "run_id": "smollm2-360m_ternary_only_seed42", "step": 750, "val": 6.879889208981143}
+{"ts": 1795628512.700909, "ts_h": "2026-11-25 18:41:52", "event": "ckpt", "run_id": "smollm2-360m_ternary_only_seed42", "step": 1000, "val": 6.8808710251572}
+{"ts": 1795628952.355674, "ts_h": "2026-11-25 18:49:12", "event": "ckpt_final", "run_id": "smollm2-360m_ternary_only_seed42", "path": "checkpoints/smollm2-360m_ternary_only_seed42"}
+{"ts": 1795628952.7691984, "ts_h": "2026-11-25 18:49:12", "event": "done", "run_id": "smollm2-360m_ternary_only_seed42", "val": 6.71360490107172, "test": 6.739890581458476}
+{"ts": 1795628973.199831, "ts_h": "2026-11-25 18:49:33", "event": "claimed", "run_id": "smollm2-360m_ternary_only_w32_seed42"}
+{"ts": 1795628978.2152452, "ts_h": "2026-11-25 18:49:38", "event": "start", "run_id": "smollm2-360m_ternary_only_w32_seed42", "step": 0}
+{"ts": 1795629351.0854847, "ts_h": "2026-11-25 18:55:51", "event": "ckpt", "run_id": "smollm2-360m_ternary_only_w32_seed42", "step": 250, "val": 6.552162497065291}
+{"ts": 1795629723.5457935, "ts_h": "2026-11-25 19:02:03", "event": "ckpt", "run_id": "smollm2-360m_ternary_only_w32_seed42", "step": 500, "val": 6.439261144474479}
+{"ts": 1795630100.9423509, "ts_h": "2026-11-25 19:08:20", "event": "ckpt", "run_id": "smollm2-360m_ternary_only_w32_seed42", "step": 750, "val": 6.4244503017428345}
+{"ts": 1795630482.1476738, "ts_h": "2026-11-25 19:14:42", "event": "ckpt", "run_id": "smollm2-360m_ternary_only_w32_seed42", "step": 1000, "val": 6.424580698501099}
+{"ts": 1795630938.604825, "ts_h": "2026-11-25 19:22:18", "event": "ckpt_final", "run_id": "smollm2-360m_ternary_only_w32_seed42", "path": "checkpoints/smollm2-360m_ternary_only_w32_seed42"}
+{"ts": 1795630939.1174476, "ts_h": "2026-11-25 19:22:19", "event": "done", "run_id": "smollm2-360m_ternary_only_w32_seed42", "val": 6.281814295055757, "test": 6.3056962988899725}
+{"ts": 1795630960.2465441, "ts_h": "2026-11-25 19:22:40", "event": "claimed", "run_id": "smollm2-135m_block=32_bits=8_w32_seed43"}
+{"ts": 1795630968.234788, "ts_h": "2026-11-25 19:22:48", "event": "resume", "run_id": "smollm2-135m_block=32_bits=8_w32_seed43", "step": 1000}
+{"ts": 1795633411.3490684, "ts_h": "2026-11-25 20:03:31", "event": "ckpt_final", "run_id": "smollm2-135m_block=32_bits=8_w32_seed43", "path": "checkpoints/smollm2-135m_block=32_bits=8_w32_seed43"}
+{"ts": 1795633411.558601, "ts_h": "2026-11-25 20:03:31", "event": "done", "run_id": "smollm2-135m_block=32_bits=8_w32_seed43", "val": 7.689361234985449, "test": 7.691323390023068}
+{"ts": 1795633431.4970868, "ts_h": "2026-11-25 20:03:51", "event": "claimed", "run_id": "smollm2-135m_block=full_bits=4_seed43"}
+{"ts": 1795633438.4418087, "ts_h": "2026-11-25 20:03:58", "event": "start", "run_id": "smollm2-135m_block=full_bits=4_seed43", "step": 0}
+{"ts": 1795633999.88174, "ts_h": "2026-11-25 20:13:19", "event": "ckpt", "run_id": "smollm2-135m_block=full_bits=4_seed43", "step": 250, "val": 11.623341752535842}
+{"ts": 1795634571.7320726, "ts_h": "2026-11-25 20:22:51", "event": "ckpt", "run_id": "smollm2-135m_block=full_bits=4_seed43", "step": 500, "val": 11.354190580576565}
+{"ts": 1795635135.3337786, "ts_h": "2026-11-25 20:32:15", "event": "ckpt", "run_id": "smollm2-135m_block=full_bits=4_seed43", "step": 750, "val": 11.426235379802211}
+{"ts": 1795635698.955598, "ts_h": "2026-11-25 20:41:38", "event": "ckpt", "run_id": "smollm2-135m_block=full_bits=4_seed43", "step": 1000, "val": 11.407322627133343}
+{"ts": 1795636382.7632155, "ts_h": "2026-11-25 20:53:02", "event": "ckpt_final", "run_id": "smollm2-135m_block=full_bits=4_seed43", "path": "checkpoints/smollm2-135m_block=full_bits=4_seed43"}
+{"ts": 1795636383.0715492, "ts_h": "2026-11-25 20:53:03", "event": "done", "run_id": "smollm2-135m_block=full_bits=4_seed43", "val": 11.442715440722429, "test": 11.434720800486204}
+{"ts": 1795636404.081404, "ts_h": "2026-11-25 20:53:24", "event": "claimed", "run_id": "smollm2-135m_bf16_seed44"}
+{"ts": 1795636409.122546, "ts_h": "2026-11-25 20:53:29", "event": "start", "run_id": "smollm2-135m_bf16_seed44", "step": 0}
+{"ts": 1795636588.4023101, "ts_h": "2026-11-25 20:56:28", "event": "ckpt", "run_id": "smollm2-135m_bf16_seed44", "step": 250, "val": 0.9384012467617666}
+{"ts": 1795636765.6000714, "ts_h": "2026-11-25 20:59:25", "event": "ckpt", "run_id": "smollm2-135m_bf16_seed44", "step": 500, "val": 0.8914087058895911}
+{"ts": 1795636942.3258653, "ts_h": "2026-11-25 21:02:22", "event": "ckpt", "run_id": "smollm2-135m_bf16_seed44", "step": 750, "val": 0.8751794481620695}
+{"ts": 1795637118.0489626, "ts_h": "2026-11-25 21:05:18", "event": "ckpt", "run_id": "smollm2-135m_bf16_seed44", "step": 1000, "val": 0.8727230082353139}
+{"ts": 1795637325.8993118, "ts_h": "2026-11-25 21:08:45", "event": "ckpt_final", "run_id": "smollm2-135m_bf16_seed44", "path": "checkpoints/smollm2-135m_bf16_seed44"}
+{"ts": 1795637326.1341698, "ts_h": "2026-11-25 21:08:46", "event": "done", "run_id": "smollm2-135m_bf16_seed44", "val": 0.769303620288331, "test": 0.7954186948265304}
+{"ts": 1795637346.4083538, "ts_h": "2026-11-25 21:09:06", "event": "claimed", "run_id": "smollm2-135m_ternary_only_seed44"}
+{"ts": 1795637351.2008271, "ts_h": "2026-11-25 21:09:11", "event": "start", "run_id": "smollm2-135m_ternary_only_seed44", "step": 0}
+{"ts": 1795637716.1086667, "ts_h": "2026-11-25 21:15:16", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_seed44", "step": 250, "val": 6.977811778363544}
+{"ts": 1795638083.0148923, "ts_h": "2026-11-25 21:21:23", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_seed44", "step": 500, "val": 6.891152094263539}
+{"ts": 1795638426.202228, "ts_h": "2026-11-25 21:27:06", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_seed44", "step": 750, "val": 6.882851498487449}
+{"ts": 1795638767.3267145, "ts_h": "2026-11-25 21:32:47", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_seed44", "step": 1000, "val": 6.881350219092987}
+{"ts": 1795639175.5422084, "ts_h": "2026-11-25 21:39:35", "event": "ckpt_final", "run_id": "smollm2-135m_ternary_only_seed44", "path": "checkpoints/smollm2-135m_ternary_only_seed44"}
+{"ts": 1795639175.9286947, "ts_h": "2026-11-25 21:39:35", "event": "done", "run_id": "smollm2-135m_ternary_only_seed44", "val": 6.743589455362943, "test": 6.7590197633840505}
+{"ts": 1795639196.8841026, "ts_h": "2026-11-25 21:39:56", "event": "claimed", "run_id": "smollm2-135m_ternary_only_w32_seed44"}
+{"ts": 1795639201.422365, "ts_h": "2026-11-25 21:40:01", "event": "start", "run_id": "smollm2-135m_ternary_only_w32_seed44", "step": 0}
+{"ts": 1795639586.280932, "ts_h": "2026-11-25 21:46:26", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_w32_seed44", "step": 250, "val": 6.787666204492585}
+{"ts": 1795639941.6886806, "ts_h": "2026-11-25 21:52:21", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_w32_seed44", "step": 500, "val": 6.679710049527394}
+{"ts": 1795640293.9340878, "ts_h": "2026-11-25 21:58:13", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_w32_seed44", "step": 750, "val": 6.6707224517772}
+{"ts": 1795640319.5250962, "ts_h": "2026-11-25 21:58:39", "event": "claimed", "run_id": "smollm2-135m_ternary_only_lr3e4_seed42"}
+{"ts": 1795640324.2257564, "ts_h": "2026-11-25 21:58:44", "event": "start", "run_id": "smollm2-135m_ternary_only_lr3e4_seed42", "step": 0}
+{"ts": 1795640665.0883176, "ts_h": "2026-11-25 22:04:25", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_lr3e4_seed42", "step": 250, "val": 5.790212430271579}
+{"ts": 1795640988.618831, "ts_h": "2026-11-25 22:09:48", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_lr3e4_seed42", "step": 500, "val": 5.288871892670835}
+{"ts": 1795641308.5042622, "ts_h": "2026-11-25 22:15:08", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_lr3e4_seed42", "step": 750, "val": 5.147473144710445}
+{"ts": 1795641629.7714589, "ts_h": "2026-11-25 22:20:29", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_lr3e4_seed42", "step": 1000, "val": 5.1297800042164}
+{"ts": 1795642020.2596834, "ts_h": "2026-11-25 22:27:00", "event": "ckpt_final", "run_id": "smollm2-135m_ternary_only_lr3e4_seed42", "path": "checkpoints/smollm2-135m_ternary_only_lr3e4_seed42"}
+{"ts": 1795642020.543133, "ts_h": "2026-11-25 22:27:00", "event": "done", "run_id": "smollm2-135m_ternary_only_lr3e4_seed42", "val": 4.989869420318241, "test": 5.024954257611455}
+{"ts": 1795642040.3583193, "ts_h": "2026-11-25 22:27:20", "event": "claimed", "run_id": "smollm2-135m_ternary_only_nohd_seed42"}
+{"ts": 1795642045.2431755, "ts_h": "2026-11-25 22:27:25", "event": "start", "run_id": "smollm2-135m_ternary_only_nohd_seed42", "step": 0}
+{"ts": 1795642383.96055, "ts_h": "2026-11-25 22:33:03", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_nohd_seed42", "step": 250, "val": 7.250014999083639}
+{"ts": 1795642702.8479044, "ts_h": "2026-11-25 22:38:22", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_nohd_seed42", "step": 500, "val": 6.983809130299206}
+{"ts": 1795643018.3312733, "ts_h": "2026-11-25 22:43:38", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_nohd_seed42", "step": 750, "val": 6.916871540161831}
+{"ts": 1795643345.5750794, "ts_h": "2026-11-25 22:49:05", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_nohd_seed42", "step": 1000, "val": 6.9046852760302535}
+{"ts": 1795643737.2954383, "ts_h": "2026-11-25 22:55:37", "event": "ckpt_final", "run_id": "smollm2-135m_ternary_only_nohd_seed42", "path": "checkpoints/smollm2-135m_ternary_only_nohd_seed42"}
+{"ts": 1795643737.5834198, "ts_h": "2026-11-25 22:55:37", "event": "done", "run_id": "smollm2-135m_ternary_only_nohd_seed42", "val": 6.75067382643585, "test": 6.770441020932157}
+{"ts": 1795643758.5762954, "ts_h": "2026-11-25 22:55:58", "event": "claimed", "run_id": "smollm2-135m_ternary_only_w32_seed44"}
+{"ts": 1795643764.2799335, "ts_h": "2026-11-25 22:56:04", "event": "resume", "run_id": "smollm2-135m_ternary_only_w32_seed44", "step": 750}
+{"ts": 1795644107.236598, "ts_h": "2026-11-25 23:01:47", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_w32_seed44", "step": 1000, "val": 6.67716289806593}
+{"ts": 1795645236.5778797, "ts_h": "2026-11-25 23:20:36", "event": "ckpt_final", "run_id": "smollm2-135m_ternary_only_w32_seed44", "path": "checkpoints/smollm2-135m_ternary_only_w32_seed44"}
+{"ts": 1795645236.819993, "ts_h": "2026-11-25 23:20:36", "event": "done", "run_id": "smollm2-135m_ternary_only_w32_seed44", "val": 6.548660408459932, "test": 6.568768291380388}
+{"ts": 1795645256.8084667, "ts_h": "2026-11-25 23:20:56", "event": "claimed", "run_id": "smollm2-135m_block=32_bits=8_seed44"}
+{"ts": 1795645267.5582094, "ts_h": "2026-11-25 23:21:07", "event": "start", "run_id": "smollm2-135m_block=32_bits=8_seed44", "step": 0}
+{"ts": 1795645813.8388574, "ts_h": "2026-11-25 23:30:13", "event": "ckpt", "run_id": "smollm2-135m_block=32_bits=8_seed44", "step": 250, "val": 10.59677718249435}
+{"ts": 1795646365.6107147, "ts_h": "2026-11-25 23:39:25", "event": "ckpt", "run_id": "smollm2-135m_block=32_bits=8_seed44", "step": 500, "val": 8.523288053876088}
+{"ts": 1795646914.7615328, "ts_h": "2026-11-25 23:48:34", "event": "ckpt", "run_id": "smollm2-135m_block=32_bits=8_seed44", "step": 750, "val": 8.557780520890018}
+{"ts": 1795647463.7559264, "ts_h": "2026-11-25 23:57:43", "event": "ckpt", "run_id": "smollm2-135m_block=32_bits=8_seed44", "step": 1000, "val": 8.773197054864116}
+{"ts": 1795648112.1239638, "ts_h": "2026-11-26 00:08:32", "event": "ckpt_final", "run_id": "smollm2-135m_block=32_bits=8_seed44", "path": "checkpoints/smollm2-135m_block=32_bits=8_seed44"}
+{"ts": 1795648112.3635538, "ts_h": "2026-11-26 00:08:32", "event": "done", "run_id": "smollm2-135m_block=32_bits=8_seed44", "val": 8.663442076085904, "test": 8.661098031788985}
+{"ts": 1795648131.679343, "ts_h": "2026-11-26 00:08:51", "event": "claimed", "run_id": "smollm2-135m_block=32_bits=8_w32_seed44"}
+{"ts": 1795648138.4414535, "ts_h": "2026-11-26 00:08:58", "event": "start", "run_id": "smollm2-135m_block=32_bits=8_w32_seed44", "step": 0}
+{"ts": 1795648694.9423132, "ts_h": "2026-11-26 00:18:14", "event": "ckpt", "run_id": "smollm2-135m_block=32_bits=8_w32_seed44", "step": 250, "val": 7.828683293754776}
+{"ts": 1795649249.6864765, "ts_h": "2026-11-26 00:27:29", "event": "ckpt", "run_id": "smollm2-135m_block=32_bits=8_w32_seed44", "step": 500, "val": 7.703135948628366}
+{"ts": 1795649811.0134985, "ts_h": "2026-11-26 00:36:51", "event": "ckpt", "run_id": "smollm2-135m_block=32_bits=8_w32_seed44", "step": 750, "val": 7.7106976836615715}
+{"ts": 1795650365.4550242, "ts_h": "2026-11-26 00:46:05", "event": "ckpt", "run_id": "smollm2-135m_block=32_bits=8_w32_seed44", "step": 1000, "val": 7.713251775992925}
+{"ts": 1795651023.3186018, "ts_h": "2026-11-26 00:57:03", "event": "ckpt_final", "run_id": "smollm2-135m_block=32_bits=8_w32_seed44", "path": "checkpoints/smollm2-135m_block=32_bits=8_w32_seed44"}
+{"ts": 1795651023.5901666, "ts_h": "2026-11-26 00:57:03", "event": "done", "run_id": "smollm2-135m_block=32_bits=8_w32_seed44", "val": 7.618214433224684, "test": 7.6227357372762246}
+{"ts": 1795651043.0505278, "ts_h": "2026-11-26 00:57:23", "event": "claimed", "run_id": "smollm2-135m_block=full_bits=4_seed44"}
+{"ts": 1795651049.7492492, "ts_h": "2026-11-26 00:57:29", "event": "start", "run_id": "smollm2-135m_block=full_bits=4_seed44", "step": 0}
+{"ts": 1795651604.216429, "ts_h": "2026-11-26 01:06:44", "event": "ckpt", "run_id": "smollm2-135m_block=full_bits=4_seed44", "step": 250, "val": 11.411651958036712}
+{"ts": 1795652157.7246742, "ts_h": "2026-11-26 01:15:57", "event": "ckpt", "run_id": "smollm2-135m_block=full_bits=4_seed44", "step": 500, "val": 11.49754434750066}
+{"ts": 1795652715.8254552, "ts_h": "2026-11-26 01:25:15", "event": "ckpt", "run_id": "smollm2-135m_block=full_bits=4_seed44", "step": 750, "val": 11.457043785358874}
+{"ts": 1795653272.5072038, "ts_h": "2026-11-26 01:34:32", "event": "ckpt", "run_id": "smollm2-135m_block=full_bits=4_seed44", "step": 1000, "val": 11.50862742634422}
+{"ts": 1795653934.4253545, "ts_h": "2026-11-26 01:45:34", "event": "ckpt_final", "run_id": "smollm2-135m_block=full_bits=4_seed44", "path": "checkpoints/smollm2-135m_block=full_bits=4_seed44"}
+{"ts": 1795653934.700571, "ts_h": "2026-11-26 01:45:34", "event": "done", "run_id": "smollm2-135m_block=full_bits=4_seed44", "val": 11.531341879254002, "test": 11.527920704106263}
+{"ts": 1795653954.74076, "ts_h": "2026-11-26 01:45:54", "event": "claimed", "run_id": "gemma3-270m_block=full_bits=8_seed43"}
+{"ts": 1795653965.689539, "ts_h": "2026-11-26 01:46:05", "event": "start", "run_id": "gemma3-270m_block=full_bits=8_seed43", "step": 0}
+{"ts": 1795654386.4374502, "ts_h": "2026-11-26 01:53:06", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=8_seed43", "step": 250, "val": 4.066447880823311}
+{"ts": 1795654802.7535517, "ts_h": "2026-11-26 02:00:02", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=8_seed43", "step": 500, "val": 3.029057812960631}
+{"ts": 1795655219.481061, "ts_h": "2026-11-26 02:06:59", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=8_seed43", "step": 750, "val": 2.6934435409780937}
+{"ts": 1795655635.7939403, "ts_h": "2026-11-26 02:13:55", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=8_seed43", "step": 1000, "val": 2.6249122868845722}
+{"ts": 1795656151.656443, "ts_h": "2026-11-26 02:22:31", "event": "ckpt_final", "run_id": "gemma3-270m_block=full_bits=8_seed43", "path": "checkpoints/gemma3-270m_block=full_bits=8_seed43"}
+{"ts": 1795656152.341186, "ts_h": "2026-11-26 02:22:32", "event": "done", "run_id": "gemma3-270m_block=full_bits=8_seed43", "val": 2.4660983490676998, "test": 2.5294786989383526}
+{"ts": 1795656172.3945413, "ts_h": "2026-11-26 02:22:52", "event": "claimed", "run_id": "gemma3-270m_block=full_bits=8_seed44"}
+{"ts": 1795656181.7954965, "ts_h": "2026-11-26 02:23:01", "event": "start", "run_id": "gemma3-270m_block=full_bits=8_seed44", "step": 0}
+{"ts": 1795656596.1115825, "ts_h": "2026-11-26 02:29:56", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=8_seed44", "step": 250, "val": 4.089294983144791}
+{"ts": 1795657007.3042412, "ts_h": "2026-11-26 02:36:47", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=8_seed44", "step": 500, "val": 3.0396039917513664}
+{"ts": 1795657421.6763253, "ts_h": "2026-11-26 02:43:41", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=8_seed44", "step": 750, "val": 2.6865391674624743}
+{"ts": 1795657836.3752372, "ts_h": "2026-11-26 02:50:36", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=8_seed44", "step": 1000, "val": 2.6195894308617835}
+{"ts": 1795658352.1834042, "ts_h": "2026-11-26 02:59:12", "event": "ckpt_final", "run_id": "gemma3-270m_block=full_bits=8_seed44", "path": "checkpoints/gemma3-270m_block=full_bits=8_seed44"}
+{"ts": 1795658353.1619036, "ts_h": "2026-11-26 02:59:13", "event": "done", "run_id": "gemma3-270m_block=full_bits=8_seed44", "val": 2.459354406830237, "test": 2.522457558664745}
+{"ts": 1795658371.5215423, "ts_h": "2026-11-26 02:59:31", "event": "claimed", "run_id": "smollm2-135m_ternary_only_lr1e3_seed42"}
+{"ts": 1795658375.710785, "ts_h": "2026-11-26 02:59:35", "event": "start", "run_id": "smollm2-135m_ternary_only_lr1e3_seed42", "step": 0}
+{"ts": 1795658715.511122, "ts_h": "2026-11-26 03:05:15", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_lr1e3_seed42", "step": 250, "val": 4.7784850597153605}
+{"ts": 1795659049.336346, "ts_h": "2026-11-26 03:10:49", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_lr1e3_seed42", "step": 500, "val": 4.025043092931734}
+{"ts": 1795659387.617749, "ts_h": "2026-11-26 03:16:27", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_lr1e3_seed42", "step": 750, "val": 3.5038881167483455}
+{"ts": 1795659721.2618754, "ts_h": "2026-11-26 03:22:01", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_lr1e3_seed42", "step": 1000, "val": 3.330781191169383}
+{"ts": 1795660125.4591362, "ts_h": "2026-11-26 03:28:45", "event": "ckpt_final", "run_id": "smollm2-135m_ternary_only_lr1e3_seed42", "path": "checkpoints/smollm2-135m_ternary_only_lr1e3_seed42"}
+{"ts": 1795660125.6121507, "ts_h": "2026-11-26 03:28:45", "event": "done", "run_id": "smollm2-135m_ternary_only_lr1e3_seed42", "val": 3.3583196550328767, "test": 3.404468988522546}
+{"ts": 1795660145.2298896, "ts_h": "2026-11-26 03:29:05", "event": "claimed", "run_id": "gemma3-270m_ternary_only_lr3e4_seed42"}
+{"ts": 1795660154.0325387, "ts_h": "2026-11-26 03:29:14", "event": "start", "run_id": "gemma3-270m_ternary_only_lr3e4_seed42", "step": 0}
+{"ts": 1795660419.5305183, "ts_h": "2026-11-26 03:33:39", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_lr3e4_seed42", "step": 250, "val": 3.182024690651454}
+{"ts": 1795660684.6776078, "ts_h": "2026-11-26 03:38:04", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_lr3e4_seed42", "step": 500, "val": 2.195207382968912}
+{"ts": 1795660947.4219084, "ts_h": "2026-11-26 03:42:27", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_lr3e4_seed42", "step": 750, "val": 1.7365278781509288}
+{"ts": 1795661211.398734, "ts_h": "2026-11-26 03:46:51", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_lr3e4_seed42", "step": 1000, "val": 1.4392099544442458}
+{"ts": 1795661554.730374, "ts_h": "2026-11-26 03:52:34", "event": "ckpt_final", "run_id": "gemma3-270m_ternary_only_lr3e4_seed42", "path": "checkpoints/gemma3-270m_ternary_only_lr3e4_seed42"}
+{"ts": 1795661555.7117047, "ts_h": "2026-11-26 03:52:35", "event": "done", "run_id": "gemma3-270m_ternary_only_lr3e4_seed42", "val": 1.3724788235539056, "test": 1.437389380553482}
+{"ts": 1795675614.6583157, "ts_h": "2026-11-26 07:46:54", "event": "claimed", "run_id": "smollm2-135m_ternary_only_lr3e3_seed42"}
+{"ts": 1795675619.6302092, "ts_h": "2026-11-26 07:46:59", "event": "start", "run_id": "smollm2-135m_ternary_only_lr3e3_seed42", "step": 0}
+{"ts": 1795675942.5549679, "ts_h": "2026-11-26 07:52:22", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_lr3e3_seed42", "step": 250, "val": 4.638008358476791}
+{"ts": 1795676262.2544098, "ts_h": "2026-11-26 07:57:42", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_lr3e3_seed42", "step": 500, "val": 3.9886957444170434}
+{"ts": 1795676583.2029548, "ts_h": "2026-11-26 08:03:03", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_lr3e3_seed42", "step": 750, "val": 3.403412716670513}
+{"ts": 1795676903.703389, "ts_h": "2026-11-26 08:08:23", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_lr3e3_seed42", "step": 1000, "val": 2.8608552752800795}
+{"ts": 1795677285.334476, "ts_h": "2026-11-26 08:14:45", "event": "ckpt_final", "run_id": "smollm2-135m_ternary_only_lr3e3_seed42", "path": "checkpoints/smollm2-135m_ternary_only_lr3e3_seed42"}
+{"ts": 1795677285.6391227, "ts_h": "2026-11-26 08:14:45", "event": "done", "run_id": "smollm2-135m_ternary_only_lr3e3_seed42", "val": 2.935706799427391, "test": 2.9853315439428436}
+{"ts": 1795677305.2794645, "ts_h": "2026-11-26 08:15:05", "event": "claimed", "run_id": "smollm2-135m_ternary_only_w32_lr1e3_seed42"}
+{"ts": 1795677309.9644685, "ts_h": "2026-11-26 08:15:09", "event": "start", "run_id": "smollm2-135m_ternary_only_w32_lr1e3_seed42", "step": 0}
+{"ts": 1795677686.8117793, "ts_h": "2026-11-26 08:21:26", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_w32_lr1e3_seed42", "step": 250, "val": 4.643987279065189}
+{"ts": 1795678039.800517, "ts_h": "2026-11-26 08:27:19", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_w32_lr1e3_seed42", "step": 500, "val": 2.547353047652808}
+{"ts": 1795678392.995176, "ts_h": "2026-11-26 08:33:12", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_w32_lr1e3_seed42", "step": 750, "val": 1.7579151077884103}
+{"ts": 1795678750.1876724, "ts_h": "2026-11-26 08:39:10", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_w32_lr1e3_seed42", "step": 1000, "val": 1.5569905849642438}
+{"ts": 1795679182.8515766, "ts_h": "2026-11-26 08:46:22", "event": "ckpt_final", "run_id": "smollm2-135m_ternary_only_w32_lr1e3_seed42", "path": "checkpoints/smollm2-135m_ternary_only_w32_lr1e3_seed42"}
+{"ts": 1795679183.114157, "ts_h": "2026-11-26 08:46:23", "event": "done", "run_id": "smollm2-135m_ternary_only_w32_lr1e3_seed42", "val": 1.4689901335697506, "test": 1.5346489704073074}
+{"ts": 1795682891.022448, "ts_h": "2026-11-26 09:48:11", "event": "claimed", "run_id": "gemma3-270m_ternary_only_lr1e3_seed42"}
+{"ts": 1795682899.4847555, "ts_h": "2026-11-26 09:48:19", "event": "start", "run_id": "gemma3-270m_ternary_only_lr1e3_seed42", "step": 0}
+{"ts": 1795683190.4182599, "ts_h": "2026-11-26 09:53:10", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_lr1e3_seed42", "step": 250, "val": 4.640476722735294}
+{"ts": 1795683459.491004, "ts_h": "2026-11-26 09:57:39", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_lr1e3_seed42", "step": 500, "val": 4.083459608386437}
+{"ts": 1795683727.6574898, "ts_h": "2026-11-26 10:02:07", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_lr1e3_seed42", "step": 750, "val": 3.5203726070039965}
+{"ts": 1795683996.7138305, "ts_h": "2026-11-26 10:06:36", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_lr1e3_seed42", "step": 1000, "val": 2.6732011342377695}
+{"ts": 1795684350.6073458, "ts_h": "2026-11-26 10:12:30", "event": "ckpt_final", "run_id": "gemma3-270m_ternary_only_lr1e3_seed42", "path": "checkpoints/gemma3-270m_ternary_only_lr1e3_seed42"}
+{"ts": 1795684351.5259693, "ts_h": "2026-11-26 10:12:31", "event": "done", "run_id": "gemma3-270m_ternary_only_lr1e3_seed42", "val": 2.541172244160564, "test": 2.608944173017778}
+{"ts": 1795684370.440221, "ts_h": "2026-11-26 10:12:50", "event": "claimed", "run_id": "gemma3-270m_ternary_only_w32_lr1e3_seed42"}
+{"ts": 1795684378.5620332, "ts_h": "2026-11-26 10:12:58", "event": "start", "run_id": "gemma3-270m_ternary_only_w32_lr1e3_seed42", "step": 0}
+{"ts": 1795684679.815308, "ts_h": "2026-11-26 10:17:59", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_w32_lr1e3_seed42", "step": 250, "val": 3.401807602618438}
+{"ts": 1795684971.3174305, "ts_h": "2026-11-26 10:22:51", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_w32_lr1e3_seed42", "step": 500, "val": 2.481659268463806}
+{"ts": 1795685101.297157, "ts_h": "2026-11-26 10:25:01", "event": "claimed", "run_id": "gemma3-270m_ternary_only_w32_lr1e3_seed42"}
+{"ts": 1795685110.5435324, "ts_h": "2026-11-26 10:25:10", "event": "resume", "run_id": "gemma3-270m_ternary_only_w32_lr1e3_seed42", "step": 500}
+{"ts": 1795685410.378496, "ts_h": "2026-11-26 10:30:10", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_w32_lr1e3_seed42", "step": 750, "val": 2.154859351897001}
+{"ts": 1795685695.0116227, "ts_h": "2026-11-26 10:34:55", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_w32_lr1e3_seed42", "step": 1000, "val": 1.7322706167205484}
+{"ts": 1795686465.8173177, "ts_h": "2026-11-26 10:47:45", "event": "ckpt_final", "run_id": "gemma3-270m_ternary_only_w32_lr1e3_seed42", "path": "checkpoints/gemma3-270m_ternary_only_w32_lr1e3_seed42"}
+{"ts": 1795686466.4969747, "ts_h": "2026-11-26 10:47:46", "event": "done", "run_id": "gemma3-270m_ternary_only_w32_lr1e3_seed42", "val": 1.6650305952552689, "test": 1.7384992163177018}
+{"ts": 1795686528.1911266, "ts_h": "2026-11-26 10:48:48", "event": "claimed", "run_id": "smollm2-135m_bf16_lr1e3_seed42"}
+{"ts": 1795686532.9771419, "ts_h": "2026-11-26 10:48:52", "event": "start", "run_id": "smollm2-135m_bf16_lr1e3_seed42", "step": 0}
+{"ts": 1795686727.2448874, "ts_h": "2026-11-26 10:52:07", "event": "ckpt", "run_id": "smollm2-135m_bf16_lr1e3_seed42", "step": 250, "val": 0.9547574492077631}
+{"ts": 1795686912.4944768, "ts_h": "2026-11-26 10:55:12", "event": "ckpt", "run_id": "smollm2-135m_bf16_lr1e3_seed42", "step": 500, "val": 0.8284125870676718}
+{"ts": 1795687097.3486128, "ts_h": "2026-11-26 10:58:17", "event": "ckpt", "run_id": "smollm2-135m_bf16_lr1e3_seed42", "step": 750, "val": 0.6798423079330943}
+{"ts": 1795687282.2132037, "ts_h": "2026-11-26 11:01:22", "event": "ckpt", "run_id": "smollm2-135m_bf16_lr1e3_seed42", "step": 1000, "val": 0.6101786387192466}
+{"ts": 1795687496.1712542, "ts_h": "2026-11-26 11:04:56", "event": "ckpt_final", "run_id": "smollm2-135m_bf16_lr1e3_seed42", "path": "checkpoints/smollm2-135m_bf16_lr1e3_seed42"}
+{"ts": 1795687496.3603566, "ts_h": "2026-11-26 11:04:56", "event": "done", "run_id": "smollm2-135m_bf16_lr1e3_seed42", "val": 0.6582945793441481, "test": 0.6870985642957131}
+{"ts": 1795782197.9542863, "ts_h": "2026-11-27 13:23:17", "event": "claimed", "run_id": "gemma3-270m_block=full_bits=8_w32_seed42"}
+{"ts": 1795782223.098099, "ts_h": "2026-11-27 13:23:43", "event": "start", "run_id": "gemma3-270m_block=full_bits=8_w32_seed42", "step": 0}
+{"ts": 1795782665.4606054, "ts_h": "2026-11-27 13:31:05", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=8_w32_seed42", "step": 250, "val": 3.877616400592051}
+{"ts": 1795783109.8282037, "ts_h": "2026-11-27 13:38:29", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=8_w32_seed42", "step": 500, "val": 2.822515540538918}
+{"ts": 1795783553.8063424, "ts_h": "2026-11-27 13:45:53", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=8_w32_seed42", "step": 750, "val": 2.477601928122818}
+{"ts": 1795783997.367562, "ts_h": "2026-11-27 13:53:17", "event": "ckpt", "run_id": "gemma3-270m_block=full_bits=8_w32_seed42", "step": 1000, "val": 2.401258876138676}
+{"ts": 1795784549.0759237, "ts_h": "2026-11-27 14:02:29", "event": "ckpt_final", "run_id": "gemma3-270m_block=full_bits=8_w32_seed42", "path": "checkpoints/gemma3-270m_block=full_bits=8_w32_seed42"}
+{"ts": 1795784549.830148, "ts_h": "2026-11-27 14:02:29", "event": "done", "run_id": "gemma3-270m_block=full_bits=8_w32_seed42", "val": 2.234907393517071, "test": 2.296574837815905}
+{"ts": 1795784568.6385295, "ts_h": "2026-11-27 14:02:48", "event": "claimed", "run_id": "smollm2-135m_block=full_bits=8_w32_seed42"}
+{"ts": 1795784589.8208594, "ts_h": "2026-11-27 14:03:09", "event": "start", "run_id": "smollm2-135m_block=full_bits=8_w32_seed42", "step": 0}
+{"ts": 1795785185.810913, "ts_h": "2026-11-27 14:13:05", "event": "ckpt", "run_id": "smollm2-135m_block=full_bits=8_w32_seed42", "step": 250, "val": 7.931619095672584}
+{"ts": 1795785799.1512134, "ts_h": "2026-11-27 14:23:19", "event": "ckpt", "run_id": "smollm2-135m_block=full_bits=8_w32_seed42", "step": 500, "val": 7.809979644382055}
+{"ts": 1795786422.6868978, "ts_h": "2026-11-27 14:33:42", "event": "ckpt", "run_id": "smollm2-135m_block=full_bits=8_w32_seed42", "step": 750, "val": 7.812708205646559}
+{"ts": 1795787042.1793127, "ts_h": "2026-11-27 14:44:02", "event": "ckpt", "run_id": "smollm2-135m_block=full_bits=8_w32_seed42", "step": 1000, "val": 7.819558532478506}
+{"ts": 1795787777.1565506, "ts_h": "2026-11-27 14:56:17", "event": "ckpt_final", "run_id": "smollm2-135m_block=full_bits=8_w32_seed42", "path": "checkpoints/smollm2-135m_block=full_bits=8_w32_seed42"}
+{"ts": 1795787777.3849294, "ts_h": "2026-11-27 14:56:17", "event": "done", "run_id": "smollm2-135m_block=full_bits=8_w32_seed42", "val": 7.733466638453416, "test": 7.739591311425475}
+{"ts": 1795787798.2610862, "ts_h": "2026-11-27 14:56:38", "event": "claimed", "run_id": "olmo2-1b_block=full_bits=8_w32_seed42"}
+{"ts": 1795787835.3180203, "ts_h": "2026-11-27 14:57:15", "event": "start", "run_id": "olmo2-1b_block=full_bits=8_w32_seed42", "step": 0}
+{"ts": 1795788557.7342105, "ts_h": "2026-11-27 15:09:17", "event": "ckpt", "run_id": "olmo2-1b_block=full_bits=8_w32_seed42", "step": 250, "val": 2.071299348953397}
+{"ts": 1795789285.9953306, "ts_h": "2026-11-27 15:21:25", "event": "ckpt", "run_id": "olmo2-1b_block=full_bits=8_w32_seed42", "step": 500, "val": 1.5292894865452678}
+{"ts": 1795789987.503826, "ts_h": "2026-11-27 15:33:07", "event": "ckpt", "run_id": "olmo2-1b_block=full_bits=8_w32_seed42", "step": 750, "val": 1.3329713912994774}
+{"ts": 1795790679.6691136, "ts_h": "2026-11-27 15:44:39", "event": "ckpt", "run_id": "olmo2-1b_block=full_bits=8_w32_seed42", "step": 1000, "val": 1.323223117585509}
+{"ts": 1795791499.2032156, "ts_h": "2026-11-27 15:58:19", "event": "ckpt_final", "run_id": "olmo2-1b_block=full_bits=8_w32_seed42", "path": "checkpoints/olmo2-1b_block=full_bits=8_w32_seed42"}
+{"ts": 1795791500.2762067, "ts_h": "2026-11-27 15:58:20", "event": "done", "run_id": "olmo2-1b_block=full_bits=8_w32_seed42", "val": 1.2279761092646428, "test": 1.2824757464646894}
+{"ts": 1795991586.7062013, "ts_h": "2026-11-29 23:33:06", "event": "claimed", "run_id": "gemma3-270m_ternary_only_wrow_seed42"}
+{"ts": 1795991594.4374087, "ts_h": "2026-11-29 23:33:14", "event": "start", "run_id": "gemma3-270m_ternary_only_wrow_seed42", "step": 0}
+{"ts": 1795991928.7972722, "ts_h": "2026-11-29 23:38:48", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wrow_seed42", "step": 250, "val": 2.857989799661909}
+{"ts": 1795992248.7997742, "ts_h": "2026-11-29 23:44:08", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wrow_seed42", "step": 500, "val": 1.9222114884703447}
+{"ts": 1795992567.9589002, "ts_h": "2026-11-29 23:49:27", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wrow_seed42", "step": 750, "val": 1.5824017175315177}
+{"ts": 1795992887.59203, "ts_h": "2026-11-29 23:54:47", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wrow_seed42", "step": 1000, "val": 1.5057937927785694}
+{"ts": 1795993307.7557497, "ts_h": "2026-11-30 00:01:47", "event": "ckpt_final", "run_id": "gemma3-270m_ternary_only_wrow_seed42", "path": "checkpoints/gemma3-270m_ternary_only_wrow_seed42"}
+{"ts": 1795993308.6371894, "ts_h": "2026-11-30 00:01:48", "event": "done", "run_id": "gemma3-270m_ternary_only_wrow_seed42", "val": 1.36286795302172, "test": 1.4221329237816867}
+{"ts": 1795993347.1565156, "ts_h": "2026-11-30 00:02:27", "event": "claimed", "run_id": "gemma3-270m_ternary_only_wrow_seed43"}
+{"ts": 1795993354.9974911, "ts_h": "2026-11-30 00:02:34", "event": "start", "run_id": "gemma3-270m_ternary_only_wrow_seed43", "step": 0}
+{"ts": 1795993689.4837954, "ts_h": "2026-11-30 00:08:09", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wrow_seed43", "step": 250, "val": 2.8638478454584537}
+{"ts": 1795994008.8210115, "ts_h": "2026-11-30 00:13:28", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wrow_seed43", "step": 500, "val": 1.8894263381099752}
+{"ts": 1795994330.3513775, "ts_h": "2026-11-30 00:18:50", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wrow_seed43", "step": 750, "val": 1.5670758205097357}
+{"ts": 1795994654.4124587, "ts_h": "2026-11-30 00:24:14", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wrow_seed43", "step": 1000, "val": 1.494829387889836}
+{"ts": 1795995077.8134024, "ts_h": "2026-11-30 00:31:17", "event": "ckpt_final", "run_id": "gemma3-270m_ternary_only_wrow_seed43", "path": "checkpoints/gemma3-270m_ternary_only_wrow_seed43"}
+{"ts": 1795995078.9450462, "ts_h": "2026-11-30 00:31:18", "event": "done", "run_id": "gemma3-270m_ternary_only_wrow_seed43", "val": 1.3599285331204574, "test": 1.422120800122064}
+{"ts": 1795995117.1733403, "ts_h": "2026-11-30 00:31:57", "event": "claimed", "run_id": "gemma3-270m_ternary_only_wrow_seed44"}
+{"ts": 1795995125.4091012, "ts_h": "2026-11-30 00:32:05", "event": "start", "run_id": "gemma3-270m_ternary_only_wrow_seed44", "step": 0}
+{"ts": 1795995450.3117533, "ts_h": "2026-11-30 00:37:30", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wrow_seed44", "step": 250, "val": 2.801056093748895}
+{"ts": 1795995770.237229, "ts_h": "2026-11-30 00:42:50", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wrow_seed44", "step": 500, "val": 1.9157650650668352}
+{"ts": 1795996090.944261, "ts_h": "2026-11-30 00:48:10", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wrow_seed44", "step": 750, "val": 1.5641719715981002}
+{"ts": 1795996410.6559849, "ts_h": "2026-11-30 00:53:30", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wrow_seed44", "step": 1000, "val": 1.4949402966213243}
+{"ts": 1795996830.7047513, "ts_h": "2026-11-30 01:00:30", "event": "ckpt_final", "run_id": "gemma3-270m_ternary_only_wrow_seed44", "path": "checkpoints/gemma3-270m_ternary_only_wrow_seed44"}
+{"ts": 1795996831.4091296, "ts_h": "2026-11-30 01:00:31", "event": "done", "run_id": "gemma3-270m_ternary_only_wrow_seed44", "val": 1.3623266503209606, "test": 1.425484550226624}
+{"ts": 1795996872.5208888, "ts_h": "2026-11-30 01:01:12", "event": "claimed", "run_id": "gemma3-270m_ternary_only_wr128_seed42"}
+{"ts": 1795996880.7060099, "ts_h": "2026-11-30 01:01:20", "event": "start", "run_id": "gemma3-270m_ternary_only_wr128_seed42", "step": 0}
+{"ts": 1795997273.3131635, "ts_h": "2026-11-30 01:07:53", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wr128_seed42", "step": 250, "val": 1.525485202324046}
+{"ts": 1795997658.9701092, "ts_h": "2026-11-30 01:14:18", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wr128_seed42", "step": 500, "val": 1.199419155737252}
+{"ts": 1795998046.1245563, "ts_h": "2026-11-30 01:20:46", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wr128_seed42", "step": 750, "val": 1.0015025251462353}
+{"ts": 1795998433.3607943, "ts_h": "2026-11-30 01:27:13", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wr128_seed42", "step": 1000, "val": 0.9295367257813781}
+{"ts": 1795998938.0176105, "ts_h": "2026-11-30 01:35:38", "event": "ckpt_final", "run_id": "gemma3-270m_ternary_only_wr128_seed42", "path": "checkpoints/gemma3-270m_ternary_only_wr128_seed42"}
+{"ts": 1795998939.0524838, "ts_h": "2026-11-30 01:35:39", "event": "done", "run_id": "gemma3-270m_ternary_only_wr128_seed42", "val": 0.883931829969178, "test": 0.9254633109372795}
+{"ts": 1795998975.9843698, "ts_h": "2026-11-30 01:36:15", "event": "claimed", "run_id": "gemma3-270m_ternary_only_wr128_seed43"}
+{"ts": 1795998983.7673535, "ts_h": "2026-11-30 01:36:23", "event": "start", "run_id": "gemma3-270m_ternary_only_wr128_seed43", "step": 0}
+{"ts": 1795999376.3343303, "ts_h": "2026-11-30 01:42:56", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wr128_seed43", "step": 250, "val": 1.5511444482943826}
+{"ts": 1795999798.2568724, "ts_h": "2026-11-30 01:49:58", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wr128_seed43", "step": 500, "val": 1.2050332889164996}
+{"ts": 1796000221.2280114, "ts_h": "2026-11-30 01:57:01", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wr128_seed43", "step": 750, "val": 0.9932378565439732}
+{"ts": 1796000646.288131, "ts_h": "2026-11-30 02:04:06", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wr128_seed43", "step": 1000, "val": 0.9281147825274405}
+{"ts": 1796001180.8140655, "ts_h": "2026-11-30 02:13:00", "event": "ckpt_final", "run_id": "gemma3-270m_ternary_only_wr128_seed43", "path": "checkpoints/gemma3-270m_ternary_only_wr128_seed43"}
+{"ts": 1796001181.6605291, "ts_h": "2026-11-30 02:13:01", "event": "done", "run_id": "gemma3-270m_ternary_only_wr128_seed43", "val": 0.8837740369987992, "test": 0.9271490918794304}
+{"ts": 1796001218.9750977, "ts_h": "2026-11-30 02:13:38", "event": "claimed", "run_id": "gemma3-270m_ternary_only_wr128_seed44"}
+{"ts": 1796001226.8715124, "ts_h": "2026-11-30 02:13:46", "event": "start", "run_id": "gemma3-270m_ternary_only_wr128_seed44", "step": 0}
+{"ts": 1796001618.9906883, "ts_h": "2026-11-30 02:20:18", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wr128_seed44", "step": 250, "val": 1.534734555600905}
+{"ts": 1796002011.0608928, "ts_h": "2026-11-30 02:26:51", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wr128_seed44", "step": 500, "val": 1.2115100497017908}
+{"ts": 1796002400.166963, "ts_h": "2026-11-30 02:33:20", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wr128_seed44", "step": 750, "val": 0.986924415036148}
+{"ts": 1796002789.630449, "ts_h": "2026-11-30 02:39:49", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wr128_seed44", "step": 1000, "val": 0.9200888987822341}
+{"ts": 1796003309.2283988, "ts_h": "2026-11-30 02:48:29", "event": "ckpt_final", "run_id": "gemma3-270m_ternary_only_wr128_seed44", "path": "checkpoints/gemma3-270m_ternary_only_wr128_seed44"}
+{"ts": 1796003310.0012228, "ts_h": "2026-11-30 02:48:30", "event": "done", "run_id": "gemma3-270m_ternary_only_wr128_seed44", "val": 0.8822869529372027, "test": 0.9232603504714559}
+{"ts": 1796003356.4095843, "ts_h": "2026-11-30 02:49:16", "event": "claimed", "run_id": "smollm2-135m_ternary_only_wr32_seed42"}
+{"ts": 1796003361.748992, "ts_h": "2026-11-30 02:49:21", "event": "start", "run_id": "smollm2-135m_ternary_only_wr32_seed42", "step": 0}
+{"ts": 1796003841.572041, "ts_h": "2026-11-30 02:57:21", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_wr32_seed42", "step": 250, "val": 5.928307999513753}
+{"ts": 1796004362.3731472, "ts_h": "2026-11-30 03:06:02", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_wr32_seed42", "step": 500, "val": 5.5227496836040615}
+{"ts": 1796004929.1546605, "ts_h": "2026-11-30 03:15:29", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_wr32_seed42", "step": 750, "val": 5.457115567350501}
+{"ts": 1796005486.3731697, "ts_h": "2026-11-30 03:24:46", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_wr32_seed42", "step": 1000, "val": 5.453743948989765}
+{"ts": 1796006147.7147815, "ts_h": "2026-11-30 03:35:47", "event": "ckpt_final", "run_id": "smollm2-135m_ternary_only_wr32_seed42", "path": "checkpoints/smollm2-135m_ternary_only_wr32_seed42"}
+{"ts": 1796006147.992615, "ts_h": "2026-11-30 03:35:47", "event": "done", "run_id": "smollm2-135m_ternary_only_wr32_seed42", "val": 5.2912122144602565, "test": 5.32628396870379}
+{"ts": 1796006756.0181062, "ts_h": "2026-11-30 03:45:56", "event": "claimed", "run_id": "gemma3-270m_ternary_only_wr32_seed42"}
+{"ts": 1796006763.6194026, "ts_h": "2026-11-30 03:46:03", "event": "start", "run_id": "gemma3-270m_ternary_only_wr32_seed42", "step": 0}
+{"ts": 1796007133.5019789, "ts_h": "2026-11-30 03:52:13", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wr32_seed42", "step": 250, "val": 1.4702051099545603}
+{"ts": 1796007503.8999116, "ts_h": "2026-11-30 03:58:23", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wr32_seed42", "step": 500, "val": 1.1727710934874858}
+{"ts": 1796007875.0847926, "ts_h": "2026-11-30 04:04:35", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wr32_seed42", "step": 750, "val": 0.975892030210365}
+{"ts": 1796008243.6693356, "ts_h": "2026-11-30 04:10:43", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wr32_seed42", "step": 1000, "val": 0.9056570542522517}
+{"ts": 1796008719.7794323, "ts_h": "2026-11-30 04:18:39", "event": "ckpt_final", "run_id": "gemma3-270m_ternary_only_wr32_seed42", "path": "checkpoints/gemma3-270m_ternary_only_wr32_seed42"}
+{"ts": 1796008720.6248164, "ts_h": "2026-11-30 04:18:40", "event": "done", "run_id": "gemma3-270m_ternary_only_wr32_seed42", "val": 0.8644051570871256, "test": 0.9060387353943969}
+{"ts": 1796008761.2653744, "ts_h": "2026-11-30 04:19:21", "event": "claimed", "run_id": "gemma3-270m_ternary_only_wr32_seed43"}
+{"ts": 1796008769.525986, "ts_h": "2026-11-30 04:19:29", "event": "start", "run_id": "gemma3-270m_ternary_only_wr32_seed43", "step": 0}
+{"ts": 1796009172.3828332, "ts_h": "2026-11-30 04:26:12", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wr32_seed43", "step": 250, "val": 1.5155675562193742}
+{"ts": 1796009562.167597, "ts_h": "2026-11-30 04:32:42", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wr32_seed43", "step": 500, "val": 1.1717241996595928}
+{"ts": 1796009948.0293224, "ts_h": "2026-11-30 04:39:08", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wr32_seed43", "step": 750, "val": 0.9637146962678534}
+{"ts": 1796010332.6586597, "ts_h": "2026-11-30 04:45:32", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wr32_seed43", "step": 1000, "val": 0.9051030570915591}
+{"ts": 1796010826.4190068, "ts_h": "2026-11-30 04:53:46", "event": "ckpt_final", "run_id": "gemma3-270m_ternary_only_wr32_seed43", "path": "checkpoints/gemma3-270m_ternary_only_wr32_seed43"}
+{"ts": 1796010827.2311978, "ts_h": "2026-11-30 04:53:47", "event": "done", "run_id": "gemma3-270m_ternary_only_wr32_seed43", "val": 0.8651290521881917, "test": 0.906709234629579}
+{"ts": 1796010864.5901754, "ts_h": "2026-11-30 04:54:24", "event": "claimed", "run_id": "gemma3-270m_ternary_only_wr32_seed44"}
+{"ts": 1796010872.5239482, "ts_h": "2026-11-30 04:54:32", "event": "start", "run_id": "gemma3-270m_ternary_only_wr32_seed44", "step": 0}
+{"ts": 1796011235.2882504, "ts_h": "2026-11-30 05:00:35", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wr32_seed44", "step": 250, "val": 1.4806047498627835}
+{"ts": 1796011596.7355912, "ts_h": "2026-11-30 05:06:36", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wr32_seed44", "step": 500, "val": 1.1868547368901698}
+{"ts": 1796011958.3593113, "ts_h": "2026-11-30 05:12:38", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wr32_seed44", "step": 750, "val": 0.9569412428319772}
+{"ts": 1796012319.0238225, "ts_h": "2026-11-30 05:18:39", "event": "ckpt", "run_id": "gemma3-270m_ternary_only_wr32_seed44", "step": 1000, "val": 0.8936263597327323}
+{"ts": 1796012789.6741734, "ts_h": "2026-11-30 05:26:29", "event": "ckpt_final", "run_id": "gemma3-270m_ternary_only_wr32_seed44", "path": "checkpoints/gemma3-270m_ternary_only_wr32_seed44"}
+{"ts": 1796012790.5505307, "ts_h": "2026-11-30 05:26:30", "event": "done", "run_id": "gemma3-270m_ternary_only_wr32_seed44", "val": 0.8606977422878166, "test": 0.9034568649604149}
+{"ts": 1796012826.863259, "ts_h": "2026-11-30 05:27:06", "event": "claimed", "run_id": "smollm2-135m_ternary_only_wr32_seed43"}
+{"ts": 1796012831.3569393, "ts_h": "2026-11-30 05:27:11", "event": "start", "run_id": "smollm2-135m_ternary_only_wr32_seed43", "step": 0}
+{"ts": 1796013290.7145252, "ts_h": "2026-11-30 05:34:50", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_wr32_seed43", "step": 250, "val": 5.856933028240837}
+{"ts": 1796013747.7378376, "ts_h": "2026-11-30 05:42:27", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_wr32_seed43", "step": 500, "val": 5.476129451582709}
+{"ts": 1796014206.11286, "ts_h": "2026-11-30 05:50:06", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_wr32_seed43", "step": 750, "val": 5.413391862508847}
+{"ts": 1796014659.5676243, "ts_h": "2026-11-30 05:57:39", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_wr32_seed43", "step": 1000, "val": 5.414120966390246}
+{"ts": 1796015215.3336184, "ts_h": "2026-11-30 06:06:55", "event": "ckpt_final", "run_id": "smollm2-135m_ternary_only_wr32_seed43", "path": "checkpoints/smollm2-135m_ternary_only_wr32_seed43"}
+{"ts": 1796015215.57695, "ts_h": "2026-11-30 06:06:55", "event": "done", "run_id": "smollm2-135m_ternary_only_wr32_seed43", "val": 5.255649465503495, "test": 5.289354669222151}
+{"ts": 1796015251.4782007, "ts_h": "2026-11-30 06:07:31", "event": "claimed", "run_id": "smollm2-135m_ternary_only_wr32_seed44"}
+{"ts": 1796015255.9151623, "ts_h": "2026-11-30 06:07:35", "event": "start", "run_id": "smollm2-135m_ternary_only_wr32_seed44", "step": 0}
+{"ts": 1796015714.940224, "ts_h": "2026-11-30 06:15:14", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_wr32_seed44", "step": 250, "val": 5.956080254428965}
+{"ts": 1796016174.5649426, "ts_h": "2026-11-30 06:22:54", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_wr32_seed44", "step": 500, "val": 5.500703781939223}
+{"ts": 1796016632.8508132, "ts_h": "2026-11-30 06:30:32", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_wr32_seed44", "step": 750, "val": 5.4361410361086735}
+{"ts": 1796017092.056411, "ts_h": "2026-11-30 06:38:12", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_wr32_seed44", "step": 1000, "val": 5.432419228341975}
+{"ts": 1796017655.2886937, "ts_h": "2026-11-30 06:47:35", "event": "ckpt_final", "run_id": "smollm2-135m_ternary_only_wr32_seed44", "path": "checkpoints/smollm2-135m_ternary_only_wr32_seed44"}
+{"ts": 1796017655.5307, "ts_h": "2026-11-30 06:47:35", "event": "done", "run_id": "smollm2-135m_ternary_only_wr32_seed44", "val": 5.262850511112824, "test": 5.2985051450444995}
+{"ts": 1796017691.3857508, "ts_h": "2026-11-30 06:48:11", "event": "claimed", "run_id": "smollm2-135m_ternary_only_wr128_seed42"}
+{"ts": 1796017695.6823053, "ts_h": "2026-11-30 06:48:15", "event": "start", "run_id": "smollm2-135m_ternary_only_wr128_seed42", "step": 0}
+{"ts": 1796018274.1748283, "ts_h": "2026-11-30 06:57:54", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_wr128_seed42", "step": 250, "val": 6.442362279602976}
+{"ts": 1796018845.625254, "ts_h": "2026-11-30 07:07:25", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_wr128_seed42", "step": 500, "val": 6.151002740618779}
+{"ts": 1796019417.7482872, "ts_h": "2026-11-30 07:16:57", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_wr128_seed42", "step": 750, "val": 6.103095509258004}
+{"ts": 1796019992.0521383, "ts_h": "2026-11-30 07:26:32", "event": "ckpt", "run_id": "smollm2-135m_ternary_only_wr128_seed42", "step": 1000, "val": 6.1006912415811225}
+{"ts": 1796020702.60764, "ts_h": "2026-11-30 07:38:22", "event": "ckpt_final", "run_id": "smollm2-135m_ternary_only_wr128_seed42", "path": "checkpoints/smollm2-135m_ternary_only_wr128_seed42"}
+{"ts": 1796020702.8732169, "ts_h": "2026-11-30 07:38:22", "event": "done", "run_id": "smollm2-135m_ternary_only_wr128_seed42", "val": 5.927576439814764, "test": 5.957807626289949}
+{"ts": 1796020739.3757963, "ts_h": "2026-11-30 07:38:59", "event": "claimed", "run_id": "olmo2-1b_ternary_only_wr32_seed42"}
+{"ts": 1796020765.6873758, "ts_h": "2026-11-30 07:39:25", "event": "start", "run_id": "olmo2-1b_ternary_only_wr32_seed42", "step": 0}
+{"ts": 1796021313.2987287, "ts_h": "2026-11-30 07:48:33", "event": "ckpt", "run_id": "olmo2-1b_ternary_only_wr32_seed42", "step": 250, "val": 1.05398098062433}
+{"ts": 1796021858.074145, "ts_h": "2026-11-30 07:57:38", "event": "ckpt", "run_id": "olmo2-1b_ternary_only_wr32_seed42", "step": 500, "val": 0.8545510294339302}
+{"ts": 1796022404.076966, "ts_h": "2026-11-30 08:06:44", "event": "ckpt", "run_id": "olmo2-1b_ternary_only_wr32_seed42", "step": 750, "val": 0.7087137083311054}
+{"ts": 1796022949.5285184, "ts_h": "2026-11-30 08:15:49", "event": "ckpt", "run_id": "olmo2-1b_ternary_only_wr32_seed42", "step": 1000, "val": 0.6738231255488097}
+{"ts": 1796023595.0231283, "ts_h": "2026-11-30 08:26:35", "event": "ckpt_final", "run_id": "olmo2-1b_ternary_only_wr32_seed42", "path": "checkpoints/olmo2-1b_ternary_only_wr32_seed42"}
+{"ts": 1796023596.028982, "ts_h": "2026-11-30 08:26:36", "event": "done", "run_id": "olmo2-1b_ternary_only_wr32_seed42", "val": 0.6976513390617634, "test": 0.7242117370490256}
+{"ts": 1796023631.8186436, "ts_h": "2026-11-30 08:27:11", "event": "claimed", "run_id": "olmo2-1b_ternary_only_wr128_seed42"}
+{"ts": 1796023644.222484, "ts_h": "2026-11-30 08:27:24", "event": "start", "run_id": "olmo2-1b_ternary_only_wr128_seed42", "step": 0}
+{"ts": 1796024297.4243674, "ts_h": "2026-11-30 08:38:17", "event": "ckpt", "run_id": "olmo2-1b_ternary_only_wr128_seed42", "step": 250, "val": 1.0973149631697605}
+{"ts": 1796024919.9764605, "ts_h": "2026-11-30 08:48:39", "event": "ckpt", "run_id": "olmo2-1b_ternary_only_wr128_seed42", "step": 500, "val": 0.8719667378814049}
+{"ts": 1796025492.0736434, "ts_h": "2026-11-30 08:58:12", "event": "ckpt", "run_id": "olmo2-1b_ternary_only_wr128_seed42", "step": 750, "val": 0.7239453047513962}
+{"ts": 1796026052.0583746, "ts_h": "2026-11-30 09:07:32", "event": "ckpt", "run_id": "olmo2-1b_ternary_only_wr128_seed42", "step": 1000, "val": 0.6854495242173545}
+{"ts": 1796026704.4954183, "ts_h": "2026-11-30 09:18:24", "event": "ckpt_final", "run_id": "olmo2-1b_ternary_only_wr128_seed42", "path": "checkpoints/olmo2-1b_ternary_only_wr128_seed42"}
+{"ts": 1796026705.2664723, "ts_h": "2026-11-30 09:18:25", "event": "done", "run_id": "olmo2-1b_ternary_only_wr128_seed42", "val": 0.7074310351482004, "test": 0.7340450884960746}
+{"ts": 1796027834.9461353, "ts_h": "2026-11-30 09:37:14", "event": "claimed", "run_id": "olmo3-7b_ternary_only_wr32_seed42"}
+{"ts": 1796027844.3034446, "ts_h": "2026-11-30 09:37:24", "event": "start", "run_id": "olmo3-7b_ternary_only_wr32_seed42", "step": 0}
+{"ts": 1796031697.7579303, "ts_h": "2026-11-30 10:41:37", "event": "ckpt", "run_id": "olmo3-7b_ternary_only_wr32_seed42", "step": 250, "val": 0.823882653669007}
+{"ts": 1796035547.9502897, "ts_h": "2026-11-30 11:45:47", "event": "ckpt", "run_id": "olmo3-7b_ternary_only_wr32_seed42", "step": 500, "val": 0.6704019737448746}
+{"ts": 1796039383.274882, "ts_h": "2026-11-30 12:49:43", "event": "ckpt", "run_id": "olmo3-7b_ternary_only_wr32_seed42", "step": 750, "val": 0.5166926752929197}
+{"ts": 1796043211.4522238, "ts_h": "2026-11-30 13:53:31", "event": "ckpt", "run_id": "olmo3-7b_ternary_only_wr32_seed42", "step": 1000, "val": 0.43120905993494374}
+{"ts": 1796047642.129287, "ts_h": "2026-11-30 15:07:22", "event": "ckpt_final", "run_id": "olmo3-7b_ternary_only_wr32_seed42", "path": "checkpoints/olmo3-7b_ternary_only_wr32_seed42"}
+{"ts": 1796047643.8414717, "ts_h": "2026-11-30 15:07:23", "event": "done", "run_id": "olmo3-7b_ternary_only_wr32_seed42", "val": 0.5356436515104769, "test": 0.555032868437136}
+{"ts": 1796047677.6625314, "ts_h": "2026-11-30 15:07:57", "event": "claimed", "run_id": "olmo3-7b_ternary_only_wr128_seed42"}
+{"ts": 1796047688.080107, "ts_h": "2026-11-30 15:08:08", "event": "start", "run_id": "olmo3-7b_ternary_only_wr128_seed42", "step": 0}
+{"ts": 1796051155.3493342, "ts_h": "2026-11-30 16:05:55", "event": "ckpt", "run_id": "olmo3-7b_ternary_only_wr128_seed42", "step": 250, "val": 0.8457513556990661}
+{"ts": 1796054615.2570226, "ts_h": "2026-11-30 17:03:35", "event": "ckpt", "run_id": "olmo3-7b_ternary_only_wr128_seed42", "step": 500, "val": 0.6881816172565828}
+{"ts": 1796058078.5044806, "ts_h": "2026-11-30 18:01:18", "event": "ckpt", "run_id": "olmo3-7b_ternary_only_wr128_seed42", "step": 750, "val": 0.5311372524822884}
+{"ts": 1796061613.3833065, "ts_h": "2026-11-30 19:00:13", "event": "ckpt", "run_id": "olmo3-7b_ternary_only_wr128_seed42", "step": 1000, "val": 0.44316694124529676}
+{"ts": 1796065678.1313598, "ts_h": "2026-11-30 20:07:58", "event": "ckpt_final", "run_id": "olmo3-7b_ternary_only_wr128_seed42", "path": "checkpoints/olmo3-7b_ternary_only_wr128_seed42"}
+{"ts": 1796065680.3492463, "ts_h": "2026-11-30 20:08:00", "event": "done", "run_id": "olmo3-7b_ternary_only_wr128_seed42", "val": 0.5413716605960989, "test": 0.5613632903477626}
